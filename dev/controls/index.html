@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Light Sources · Device simulator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font: 15px/1.5 system-ui;
+      color: #192f42;
+      background: #f4f7fa;
+      margin: auto;
+      width: min(94%, 960px);
+      padding: 26px 0;
+    }
+    header,
+    .light {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    h1 {
+      font-size: 27px;
+      letter-spacing: -0.7px;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0;
+    }
+    p,
+    h1 {
+      margin: 0 0 12px;
+    }
+    a {
+      color: #0069a6;
+      margin-left: auto;
+    }
+    #connection {
+      color: #087561;
+    }
+    small,
+    p {
+      color: #536877;
+    }
+    section,
+    article {
+      background: white;
+      border: 1px solid #d6e0e8;
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .keys {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 16px;
+    }
+    button {
+      border: 1px solid #cee2f1;
+      background: #edf6ff;
+      color: #075e96;
+      font: 600 15px system-ui;
+      cursor: pointer;
+      padding: 12px;
+      border-radius: 12px;
+      min-height: 54px;
+      user-select: none;
+      touch-action: none;
+    }
+    button:hover {
+      background: #d9eeff;
+    }
+    button:active,
+    .held {
+      background: #0077b7;
+      color: white;
+    }
+    .wide {
+      grid-column: span 2;
+    }
+    .light {
+      padding-top: 14px;
+    }
+    .light b {
+      width: 60px;
+    }
+    .light button {
+      min-height: 34px;
+      padding: 8px 14px;
+      min-width: 60px;
+    }
+    .light input {
+      flex: 1;
+      min-width: 30px;
+      accent-color: #047db5;
+    }
+    .light output {
+      min-width: 42px;
+      text-align: right;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.75;
+      color: #b5edfd;
+      max-height: 210px;
+      overflow: auto;
+    }
+    section:last-of-type {
+      background: #152b3c;
+      color: white;
+    }
+    @media (max-width: 680px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+      header {
+        flex-wrap: wrap;
+      }
+      a {
+        margin-left: 0;
+      }
+      h1 {
+        font-size: 22px;
+      }
+    }
+  </style>
+  <header>
+    <h1>Device simulator</h1>
+    <span id="connection">Connecting…</span
+    ><a
+      href="http://127.0.0.1:18123/light-sources"
+      target="_blank"
+      rel="noopener"
+      >Open Light Sources ↗</a
+    >
+  </header>
+  <p>
+    Local lab only. Click to press, or hold a numbered key or sun button to dim.
+  </p>
+  <div class="grid">
+    <article>
+      <h2>Fuga</h2>
+      <small>Office / living</small>
+      <div class="keys" id="fuga"></div>
+    </article>
+    <article>
+      <h2>STYRBAR</h2>
+      <small>Remote</small>
+      <div class="keys" id="remote"></div>
+    </article>
+    <article>
+      <h2>SONOFF</h2>
+      <small>Button</small>
+      <div class="keys" id="sonoff"></div>
+    </article>
+  </div>
+  <section>
+    <h2>Simulated lights</h2>
+    <small>Switch or move a slider to simulate external control.</small>
+    <div id="lights"></div>
+  </section>
+  <section>
+    <h2>MQTT activity</h2>
+    <pre id="events">Waiting for actions…</pre>
+  </section>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let queue = Promise.resolve();
+    function send(name, value) {
+      queue = queue
+        .then(async () => {
+          const r = await fetch("/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Lab": "1" },
+            body: JSON.stringify({ name, value }),
+            keepalive: true,
+          });
+          if (!r.ok) throw Error();
+        })
+        .catch(() => {
+          $("connection").textContent = "Command failed";
+        });
+    }
+    function key(group, name, title, press, hold, release, wide = false) {
+      const el = document.createElement("button");
+      el.textContent = title;
+      if (wide) el.classList.add("wide");
+      $(group).append(el);
+      if (!hold) {
+        el.onclick = () => send(name, press);
+        return;
+      }
+      let timer,
+        active = false,
+        held = false;
+      function start() {
+        if (active) return;
+        active = true;
+        held = false;
+        timer = setTimeout(() => {
+          held = true;
+          el.classList.add("held");
+          send(name, hold);
+        }, 350);
+      }
+      function end(cancel) {
+        if (!active) return;
+        active = false;
+        clearTimeout(timer);
+        el.classList.remove("held");
+        if (held) send(name, release);
+        else if (!cancel) send(name, press);
+      }
+      el.onpointerdown = (e) => {
+        if (e.button === 0) {
+          el.setPointerCapture(e.pointerId);
+          start();
+        }
+      };
+      el.onpointerup = () => end(false);
+      el.onlostpointercapture = el.onpointercancel = () => end(true);
+      el.oncontextmenu = (e) => e.preventDefault();
+      el.onkeydown = (e) => {
+        if ([" ", "Enter"].includes(e.key)) {
+          e.preventDefault();
+          start();
+        }
+      };
+      el.onkeyup = (e) => {
+        if ([" ", "Enter"].includes(e.key)) end(false);
+      };
+      window.addEventListener("blur", () => end(true));
+    }
+    for (let i = 1; i <= 4; i++) {
+      const a = "button_" + i + "_";
+      key(
+        "fuga",
+        "Office / living",
+        "Key " + i,
+        a + "single",
+        a + "hold",
+        a + "release",
+      );
+    }
+    key(
+      "remote",
+      "Remote",
+      "☀ Up",
+      "on",
+      "brightness_move_up",
+      "brightness_stop",
+    );
+    key(
+      "remote",
+      "Remote",
+      "☼ Down",
+      "off",
+      "brightness_move_down",
+      "brightness_stop",
+    );
+    key("remote", "Remote", "←", "arrow_left_click");
+    key("remote", "Remote", "→", "arrow_right_click");
+    key("sonoff", "Button", "Single", "single");
+    key("sonoff", "Button", "Double", "double");
+    key("sonoff", "Button", "Long", "long", null, null, true);
+    async function poll() {
+      try {
+        const { lights, events, online } = await (
+          await fetch("/status", { cache: "no-store" })
+        ).json();
+        $("connection").textContent = online ? "● Connected" : "Offline";
+        $("events").textContent = events.join("\n") || "Waiting for actions…";
+        for (const [name, state] of Object.entries(lights)) {
+          if (!state.state) continue;
+          if (!$(name)) {
+            const row = document.createElement("div");
+            row.id = name;
+            row.className = "light";
+            row.innerHTML =
+              "<b>" +
+              name +
+              '</b><button aria-label="Toggle ' +
+              name +
+              '"></button>' +
+              (name === "Plug"
+                ? ""
+                : '<input aria-label="' +
+                  name +
+                  ' brightness" type="range" min="1" max="254"><output></output>');
+            $("lights").append(row);
+            const slider = row.querySelector("input");
+            if (slider)
+              slider.onchange = () => {
+                send(name, +slider.value);
+                slider.blur();
+              };
+          }
+          const row = $(name),
+            button = row.querySelector("button"),
+            slider = row.querySelector("input");
+          button.textContent = state.state;
+          button.classList.toggle("held", state.state === "ON");
+          button.onclick = () =>
+            send(name, state.state === "ON" ? "OFF" : "ON");
+          if (slider && document.activeElement !== slider) {
+            slider.value = state.brightness;
+            row.querySelector("output").textContent =
+              Math.round((100 * state.brightness) / 254) + "%";
+          }
+        }
+      } catch {
+        $("connection").textContent = "Offline";
+      }
+      setTimeout(poll, 250);
+    }
+    poll();
+  </script>
+</html>

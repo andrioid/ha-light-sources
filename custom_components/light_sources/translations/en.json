@@ -1,0 +1,16 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Light Sources",
+        "description": "Use the MQTT connection already configured in Home Assistant.",
+        "data": {"base_topic": "Zigbee2MQTT base topic"}
+      }
+    },
+    "error": {"invalid_topic": "Enter a non-empty topic without MQTT wildcards."},
+    "abort": {
+      "mqtt_required": "Set up MQTT first.",
+      "already_configured": "Light Sources is already configured."
+    }
+  }
+}

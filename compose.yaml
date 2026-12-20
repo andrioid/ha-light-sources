@@ -1,0 +1,92 @@
+name: light-sources-lab
+x-ha: &ha ghcr.io/home-assistant/home-assistant:2026.12.2
+services:
+  gateway:
+    image: haproxy:3.2-alpine
+    ports:
+      - "127.0.0.1:18123:8123"
+      - "127.0.0.1:18124:8124"
+    configs:
+      - source: gateway
+        target: /usr/local/etc/haproxy/haproxy.cfg
+    networks: [default, edge]
+    depends_on: [ha]
+  broker:
+    image: eclipse-mosquitto:2
+    configs:
+      - source: broker
+        target: /mosquitto/config/mosquitto.conf
+    healthcheck:
+      test: ["CMD", "mosquitto_pub", "-t", "health", "-m", "ok"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+  ha:
+    image: *ha
+    volumes:
+      - lab:/config
+      - ./custom_components/light_sources:/config/custom_components/light_sources:ro
+    configs:
+      - source: ha
+        target: /config/configuration.yaml
+    depends_on:
+      broker:
+        condition: service_healthy
+  controls:
+    image: *ha
+    entrypoint: ["python", "/controls/web.py"]
+    volumes:
+      - ./dev/controls:/controls:ro
+    depends_on:
+      broker:
+        condition: service_healthy
+  simulator:
+    image: *ha
+    entrypoint: ["python", "-u", "/devtools/simulator.py"]
+    volumes:
+      - ./dev/simulator.py:/devtools/simulator.py:ro
+      - ./tests/fixtures:/fixtures:ro
+    depends_on:
+      broker:
+        condition: service_healthy
+configs:
+  gateway:
+    content: |
+      defaults
+        mode tcp
+        timeout connect 5s
+        timeout client 1h
+        timeout server 1h
+      resolvers docker
+        nameserver dns 127.0.0.11:53
+      listen local
+        bind :8123
+        server lab ha:8123 resolvers docker init-addr libc,none
+      listen controls
+        bind :8124
+        server controls controls:8124 resolvers docker init-addr libc,none
+  broker:
+    content: |
+      listener 1883
+      allow_anonymous true
+  ha:
+    content: |
+      homeassistant:
+        name: Lighting lab
+        time_zone: Europe/Copenhagen
+        country: DK
+        unit_system: metric
+        currency: DKK
+      frontend:
+      config:
+      system_health:
+      logger:
+        default: warning
+        logs:
+          custom_components.light_sources: debug
+networks:
+  edge: {}
+  default:
+    internal: true
+volumes:
+  lab:

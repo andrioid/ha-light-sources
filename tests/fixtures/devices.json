@@ -1,0 +1,368 @@
+[
+  {
+    "ieee_address": "0x0000000000000001",
+    "friendly_name": "Office / living",
+    "definition": {
+      "model": "QUAD-ZIG-SW",
+      "exposes": [
+        {
+          "name": "switch_type_1",
+          "label": "Switch type 1",
+          "access": 7,
+          "type": "enum",
+          "endpoint": "button_1",
+          "property": "switch_type_1_button_1",
+          "values": [
+            "switch",
+            "multi-click"
+          ]
+        },
+        {
+          "name": "switch_type_2",
+          "label": "Switch type 2",
+          "access": 7,
+          "type": "enum",
+          "endpoint": "button_2",
+          "property": "switch_type_2_button_2",
+          "values": [
+            "switch",
+            "multi-click"
+          ]
+        },
+        {
+          "name": "switch_type_3",
+          "label": "Switch type 3",
+          "access": 7,
+          "type": "enum",
+          "endpoint": "button_3",
+          "property": "switch_type_3_button_3",
+          "values": [
+            "switch",
+            "multi-click"
+          ]
+        },
+        {
+          "name": "switch_type_4",
+          "label": "Switch type 4",
+          "access": 7,
+          "type": "enum",
+          "endpoint": "button_4",
+          "property": "switch_type_4_button_4",
+          "values": [
+            "switch",
+            "multi-click"
+          ]
+        },
+        {
+          "name": "battery",
+          "label": "Battery",
+          "access": 1,
+          "type": "numeric",
+          "property": "battery",
+          "description": "Remaining battery in %, can take up to 24 hours before reported",
+          "category": "diagnostic",
+          "unit": "%",
+          "value_max": 100,
+          "value_min": 0
+        },
+        {
+          "name": "voltage",
+          "label": "Voltage",
+          "access": 1,
+          "type": "numeric",
+          "property": "voltage",
+          "description": "Voltage of the battery in millivolts",
+          "category": "diagnostic",
+          "unit": "mV"
+        },
+        {
+          "name": "action",
+          "label": "Action",
+          "access": 1,
+          "type": "enum",
+          "property": "action",
+          "description": "Triggered action (e.g. a button click)",
+          "category": "diagnostic",
+          "values": [
+            "single",
+            "double",
+            "triple",
+            "hold",
+            "release"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "ieee_address": "0x0000000000000002",
+    "friendly_name": "Remote",
+    "definition": {
+      "model": "E2001/E2002/E2313",
+      "exposes": [
+        {
+          "name": "identify",
+          "label": "Identify",
+          "access": 2,
+          "type": "enum",
+          "property": "identify",
+          "description": "Initiate device identification. This device is asleep by default.You may need to wake it up first before sending the identify command.",
+          "category": "config",
+          "values": [
+            "identify"
+          ]
+        },
+        {
+          "name": "battery",
+          "label": "Battery",
+          "access": 5,
+          "type": "numeric",
+          "property": "battery",
+          "description": "Remaining battery in %",
+          "category": "diagnostic",
+          "unit": "%",
+          "value_max": 100,
+          "value_min": 0
+        },
+        {
+          "name": "action",
+          "label": "Action",
+          "access": 1,
+          "type": "enum",
+          "property": "action",
+          "description": "Triggered action (e.g. a button click)",
+          "category": "diagnostic",
+          "values": [
+            "on",
+            "off",
+            "brightness_move_up",
+            "brightness_move_down",
+            "brightness_stop",
+            "arrow_left_click",
+            "arrow_left_hold",
+            "arrow_left_release",
+            "arrow_right_click",
+            "arrow_right_hold",
+            "arrow_right_release"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "ieee_address": "0x0000000000000003",
+    "friendly_name": "Button",
+    "definition": {
+      "model": "SNZB-01P",
+      "exposes": [
+        {
+          "name": "battery",
+          "label": "Battery",
+          "access": 5,
+          "type": "numeric",
+          "property": "battery",
+          "description": "Remaining battery in %",
+          "category": "diagnostic",
+          "unit": "%",
+          "value_max": 100,
+          "value_min": 0
+        },
+        {
+          "name": "voltage",
+          "label": "Voltage",
+          "access": 5,
+          "type": "numeric",
+          "property": "voltage",
+          "description": "Reported battery voltage in millivolts",
+          "category": "diagnostic",
+          "unit": "mV"
+        },
+        {
+          "name": "action",
+          "label": "Action",
+          "access": 1,
+          "type": "enum",
+          "property": "action",
+          "description": "Triggered action (e.g. a button click)",
+          "category": "diagnostic",
+          "values": [
+            "single",
+            "double",
+            "long"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "ieee_address": "0x0000000000000004",
+    "friendly_name": "Spots",
+    "definition": {
+      "model": "GL-SD-003P",
+      "exposes": [
+        {
+          "type": "light",
+          "features": [
+            {
+              "name": "state",
+              "label": "State",
+              "access": 7,
+              "type": "binary",
+              "property": "state",
+              "description": "On/off state of this light",
+              "value_on": "ON",
+              "value_off": "OFF",
+              "value_toggle": "TOGGLE"
+            },
+            {
+              "name": "brightness",
+              "label": "Brightness",
+              "access": 7,
+              "type": "numeric",
+              "property": "brightness",
+              "description": "Brightness of this light",
+              "value_max": 254,
+              "value_min": 0
+            }
+          ]
+        },
+        {
+          "name": "effect",
+          "label": "Effect",
+          "access": 2,
+          "type": "enum",
+          "property": "effect",
+          "description": "Triggers an effect on the light (e.g. make light blink for a few seconds)",
+          "values": [
+            "blink",
+            "breathe",
+            "okay",
+            "channel_change",
+            "finish_effect",
+            "stop_effect"
+          ]
+        },
+        {
+          "name": "power_on_behavior",
+          "label": "Power-on behavior",
+          "access": 7,
+          "type": "enum",
+          "property": "power_on_behavior",
+          "description": "Controls the behavior when the device is powered on after power loss",
+          "category": "config",
+          "values": [
+            "off",
+            "on",
+            "toggle",
+            "previous"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "ieee_address": "0x0000000000000005",
+    "friendly_name": "Stars",
+    "definition": {
+      "model": "98425034",
+      "exposes": [
+        {
+          "type": "light",
+          "features": [
+            {
+              "name": "state",
+              "label": "State",
+              "access": 7,
+              "type": "binary",
+              "property": "state",
+              "description": "On/off state of this light",
+              "value_on": "ON",
+              "value_off": "OFF",
+              "value_toggle": "TOGGLE"
+            },
+            {
+              "name": "brightness",
+              "label": "Brightness",
+              "access": 7,
+              "type": "numeric",
+              "property": "brightness",
+              "description": "Brightness of this light",
+              "value_max": 254,
+              "value_min": 0
+            }
+          ]
+        },
+        {
+          "name": "effect",
+          "label": "Effect",
+          "access": 2,
+          "type": "enum",
+          "property": "effect",
+          "description": "Triggers an effect on the light (e.g. make light blink for a few seconds)",
+          "values": [
+            "blink",
+            "breathe",
+            "okay",
+            "channel_change",
+            "finish_effect",
+            "stop_effect"
+          ]
+        },
+        {
+          "name": "power_on_behavior",
+          "label": "Power-on behavior",
+          "access": 7,
+          "type": "enum",
+          "property": "power_on_behavior",
+          "description": "Controls the behavior when the device is powered on after power loss",
+          "category": "config",
+          "values": [
+            "off",
+            "on",
+            "toggle",
+            "previous"
+          ]
+        },
+        {
+          "name": "power",
+          "label": "Power",
+          "access": 5,
+          "type": "numeric",
+          "property": "power",
+          "description": "Instantaneous measured power",
+          "unit": "W"
+        },
+        {
+          "name": "voltage",
+          "label": "Voltage",
+          "access": 5,
+          "type": "numeric",
+          "property": "voltage",
+          "description": "Measured electrical potential value",
+          "homeassistant": {
+            "entityCategory": "diagnostic"
+          },
+          "unit": "V"
+        },
+        {
+          "name": "current",
+          "label": "Current",
+          "access": 5,
+          "type": "numeric",
+          "property": "current",
+          "description": "Instantaneous measured electrical current",
+          "unit": "A"
+        },
+        {
+          "name": "energy",
+          "label": "Energy",
+          "access": 5,
+          "type": "numeric",
+          "property": "energy",
+          "description": "Sum of consumed energy",
+          "unit": "kWh"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,43 @@
+name: Light Sources checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate integration repository
+        uses: hacs/action@main
+        with:
+          category: integration
+
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: python -m pip install -r requirements-dev.txt
+      - run: ruff check custom_components tests dev
+      - run: python -m pytest -q
+      - run: npm ci
+      - run: npm run build
+      - run: git diff --exit-code custom_components/light_sources/frontend/panel.js
+      - run: python dev/package.py
+      - run: docker compose up -d
+      - run: python dev/lab.py
+      - run: docker compose exec -T simulator python - < dev/check_devices.py
+      - run: node dev/check-panel.cjs --configure --exercise --extra
+      - run: docker compose restart ha && python dev/lab.py
+      - run: node dev/check-panel.cjs
+      - run: docker compose exec -T simulator python - < dev/check_routing.py
+      - run: node dev/check-console.cjs
+      - if: always()
+        run: docker compose down
