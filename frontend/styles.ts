@@ -768,4 +768,90 @@ export const styles = css`
       font-size: 21px;
     }
   }
+  .room > summary {
+    padding: 10px 0;
+    font-size: 15px;
+  }
+  .room {
+    margin: 12px 0;
+  }
+  .room article:first-of-type {
+    margin-top: 0;
+  }
+  .event,
+  .testrow {
+    display: grid;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 0;
+    padding: 8px 0;
+  }
+  .event {
+    grid-template-columns: 75px 1fr 1fr 1.1fr;
+    border-top: 1px solid var(--divider-color);
+    overflow-wrap: anywhere;
+  }
+  .testrow {
+    grid-template-columns: 1fr 78px 90px;
+  }
+  .testrow small {
+    font-weight: 400;
+  }
+  .warning,
+  .related {
+    background: var(--ls-soft);
+    padding: 10px 16px;
+    font-size: 13px;
+    border-left: 3px solid var(--primary-color);
+    overflow-wrap: anywhere;
+  }
+  .warning {
+    background: color-mix(in srgb, #ffb122 12%, var(--card-background-color));
+    border-color: #e59115;
+  }
+  .warning a,
+  .related a {
+    color: var(--ls-blue);
+  }
+  .problem {
+    font-weight: 550;
+    color: light-dark(#92540c, #ffcd77);
+  }
+  .identify {
+    background: var(--ls-soft);
+    margin-bottom: 8px;
+  }
+  dialog {
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+  dialog footer {
+    background: var(--card-background-color);
+    position: sticky;
+    bottom: -18px;
+    padding: 12px 0;
+  }
+  @media (max-width: 650px) {
+    nav button {
+      padding: 12px 8px;
+      font-size: 13px;
+    }
+    .event {
+      grid-template-columns: 1fr 1fr;
+    }
+    .testrow {
+      grid-template-columns: 1fr 65px 72px;
+      gap: 5px;
+    }
+    .testrow label {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .testrow button {
+      padding: 4px;
+    }
+    .testrow small {
+      font-size: 11px;
+    }
+  }
 `;

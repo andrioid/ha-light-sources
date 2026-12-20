@@ -1,5 +1,6 @@
 """Exercise state changes with HA registries and controlled local time."""
 
+import asyncio
 from copy import deepcopy
 from datetime import datetime
 from types import SimpleNamespace
@@ -9,6 +10,8 @@ import pytest
 from homeassistant.core import Context
 from homeassistant.helpers import entity_registry as er
 
+from custom_components.light_sources.insights import conflict
+from custom_components.light_sources.preview import test_level as preview
 from custom_components.light_sources.runtime import Runtime
 from custom_components.light_sources.settings import DEFAULTS
 
@@ -102,11 +105,15 @@ async def test_schedule_interrupt_and_reenable(hass, lab):
     clock.return_value = datetime(2026, 12, 20, 22)
     await rt.tick(clock())
     await hass.async_block_till_done()
-    assert mem.manual is None
+    assert mem.manual == 102 and mem.paused
+    rt.call.reset_mock()
     clock.return_value = datetime(2026, 12, 20, 22, 5)
     await rt.tick(clock())
     await hass.async_block_till_done()
-    assert rt.call.call_args.kwargs == {"brightness": 76}
+    rt.call.assert_not_called()
+    await rt.resume(l["id"])
+    assert rt.call.call_args.kwargs == {"brightness": 128}
+    assert not mem.paused
     state(150)
     await hass.async_block_till_done()
     rt.call.reset_mock()
@@ -223,3 +230,81 @@ async def test_own_acknowledgment_does_not_create_memory(hass, lab):
     state(None)
     await hass.async_block_till_done()
     assert mem.recall is None
+
+
+async def test_live_preview_preserves_manual(hass, lab):
+    rt, light, mem, state, clock = lab
+    uid = light["id"]
+    state(178)
+    state(100)
+    await hass.async_block_till_done()
+    owner = object()
+
+    async def reflect(_state, service, **data):
+        state(data.get("brightness"))
+        await asyncio.sleep(0)
+
+    rt.call.side_effect = reflect
+    await preview(rt, uid, owner, 10, "Nat")
+    assert rt.state(uid).attributes["brightness"] == 26
+    with pytest.raises(ValueError, match="administrator"):
+        await preview(rt, uid, object(), 80, "Dag")
+    await preview(rt, uid, owner, 20, "Nat")
+    clock.return_value = datetime(2026, 12, 20, 22, 5)
+    await rt.tick(clock())
+    await hass.async_block_till_done()
+    assert rt.state(uid).attributes["brightness"] == 51
+    await preview(rt, uid, owner)
+    assert rt.state(uid).attributes["brightness"] == mem.manual == 100
+    assert mem.paused and not mem.preview
+
+
+async def test_preview_expiry(hass, lab):
+    rt, light, mem, state, _clock = lab
+    mem.recall, mem.expires = 50, float("inf")
+
+    async def reflect(_state, service, **data):
+        state(data.get("brightness"))
+        await asyncio.sleep(0)
+
+    rt.call.side_effect = reflect
+    with patch("custom_components.light_sources.preview.async_call_later") as timer:
+        await preview(rt, light["id"], object(), 100, "Dag")
+        assert timer.call_args.args[1] == 60
+        await timer.call_args.args[2](None)
+    assert rt.state(light["id"]).state == "off"
+    assert mem.recall == 50 and not mem.preview
+
+
+async def test_activity_limit(lab):
+    rt, *_ = lab
+    rt.sources["remote/action"] = ({"name": "Remote", "ieee": "0x1"}, {})
+    for i in range(25):
+        rt.message(SimpleNamespace(topic="remote/action", payload=str(i), retain=False))
+    assert len(rt.events) == 20 and rt.events[0]["gesture"] == "24"
+    assert rt.events[-1]["gesture"] == "5"
+
+
+def test_automation_conflicts():
+    device = {"keys": ["1"], "actions": ["button_1_single"], "device_id": "test"}
+    topic = "base/Office / living/action"
+    mqtt = {"trigger": "mqtt", "topic": topic, "payload": "button_1_single"}
+    direct = {
+        "platform": "device",
+        "type": "action",
+        "subtype": "button_1_single",
+        "device_id": "test",
+    }
+    for trigger in (mqtt, direct):
+        assert conflict({"trigger": trigger}, device, topic) == (
+            ["button_1_single"],
+            True,
+        )
+        assert conflict(
+            {"triggers": [dict(trigger, enabled=False)]}, device, topic
+        ) == ([], False)
+    for trigger in (
+        dict(mqtt, payload="button_1_double"),
+        dict(mqtt, value_template="template"),
+    ):
+        assert conflict({"trigger": trigger}, device, topic) == ([], True)

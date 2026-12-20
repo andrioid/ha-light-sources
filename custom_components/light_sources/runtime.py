@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-import logging
+from collections import deque
 from dataclasses import dataclass, field
 from datetime import timedelta
 from time import monotonic
@@ -16,14 +16,15 @@ from homeassistant.helpers import target as targets
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
 
+from .insights import action_map
+from .preview import Preview, restore
 from .routing import direction, routes
 from .settings import keys, target
-
-_LOGGER = logging.getLogger(__name__)
 
 
 @dataclass
 class Memory:
+    preview: Preview | None = None
     period: str = ""
     paused: bool = False
     manual: int | None = None
@@ -69,6 +70,9 @@ class Runtime:
         self.inventory = inventory
         self.subs = {}
         self.handlers = {}
+        self.sources = {}
+        self.events = deque(maxlen=20)
+        self.sequence = 0
         self.memory = {}
         self.sync_lock = asyncio.Lock()
         self.closed = False
@@ -103,16 +107,20 @@ class Runtime:
 
     async def close(self):
         self.closed = True
-        for undo in self.remove:
-            undo()
         async with self.sync_lock:
             for undo in self.subs.values():
                 undo()
             self.subs.clear()
-            for mem in self.memory.values():
+            for uid, mem in self.memory.items():
+                if mem.preview:
+                    await asyncio.gather(
+                        restore(self, uid, mem), return_exceptions=True
+                    )
                 mem.reset()
                 await self.stop(mem)
             self.memory.clear()
+        for undo in self.remove:
+            undo()
 
     async def configure(self, old=None):
         """Keep running fades and manual overrides when only bindings change."""
@@ -130,11 +138,23 @@ class Runtime:
         for uid, light in current.items():
             mem = self.memory.setdefault(uid, Memory())
             before = previous.get(uid, {})
+            # Editing a period or binding must never end an active manual override.
+            if (
+                old
+                and (
+                    mem.paused
+                    or (mem.recall and old["periods"] == self.settings["periods"])
+                )
+                and self.active(light)
+                and before.get("enabled")
+                and old["enabled"]
+            ):
+                continue
             if (
                 not old
                 or old["enabled"] != self.settings["enabled"]
                 or old["periods"] != self.settings["periods"]
-                or any(before.get(k) != light[k] for k in ("enabled", "overrides"))
+                or before.get("enabled") != light["enabled"]
             ):
                 mem.reset()
                 mem.period = ""
@@ -147,6 +167,15 @@ class Runtime:
                 return
             devices = {d["ieee"]: d for d in self.inventory["controllers"]}
             handlers = {}
+            self.sources = {}
+            for device in devices.values():
+                available = keys(device)
+                if available and not any(c in device["name"] for c in "#+\0"):
+                    topic = f"{self.entry.data['base_topic']}/{device['name']}/action"
+                    self.sources[topic] = (
+                        device,
+                        action_map({**device, "keys": available}),
+                    )
             for light in self.settings["lights"]:
                 for b in light["buttons"]:
                     d = devices.get(b["ieee"])
@@ -164,7 +193,7 @@ class Runtime:
                             action,
                         )
             self.handlers = handlers
-            wanted = {topic for topic, _ in handlers}
+            wanted = set(self.sources)
             for topic in self.subs.keys() - wanted:
                 self.subs.pop(topic)()
             for topic in wanted - self.subs.keys():
@@ -176,8 +205,62 @@ class Runtime:
     def message(self, msg):
         if self.closed or msg.retain or not msg.payload:
             return
-        if route := self.handlers.get((msg.topic, msg.payload)):
-            self.task(self.dispatch(*route))
+        if msg.topic not in self.sources:
+            return
+        d, actions = self.sources[msg.topic]
+        route = self.handlers.get((msg.topic, msg.payload))
+        self.sequence += 1
+        event = {
+            "seq": self.sequence,
+            "time": dt_util.now().strftime("%H:%M:%S"),
+            "controller": d["name"],
+            "ieee": d["ieee"],
+            "key": actions.get(msg.payload),
+            "gesture": msg.payload[:100],
+            "result": "Unassigned",
+        }
+        self.events.appendleft(event)
+        if route:
+            event["result"] = "Pending"
+            self.task(self.record(route, event))
+
+    async def record(self, route, event):
+        uid, source, action = route
+        state = self.state(uid)
+        if not state or state.state not in ("on", "off"):
+            event["result"] = "Light unavailable"
+            return
+        if action in ("alternate", "up", "down", "stop") and not dimmable(state):
+            event["result"] = "On/off only"
+            return
+        try:
+            await self.dispatch(uid, source, action)
+        except Exception:
+            event["result"] = "Command failed"
+            raise
+        if action == "toggle":
+            action = "off" if state.state == "on" else "on"
+        if action in ("alternate", "up", "down") and uid in self.memory:
+            action = "brighten" if self.memory[uid].previous > 0 else "dim"
+        event["result"] = f"{state.name} · {action}"
+
+    async def resume(self, uid):
+        mem = self.memory.get(uid)
+        state = self.state(uid)
+        if (
+            not mem
+            or mem.preview
+            or not state
+            or state.state != "on"
+            or not self.active(self.lookup(state.entity_id))
+        ):
+            raise ValueError("This light cannot resume its schedule right now.")
+        async with mem.lock:
+            await self.stop(mem)
+            mem.reset()
+            mem.period = ""
+            data = self.turn_on_data(self.lookup(state.entity_id), mem, state)
+            await self.apply(uid, mem, data)
 
     async def dispatch(self, uid, source, action):
         mem = self.memory.get(uid)
@@ -186,6 +269,8 @@ class Runtime:
         async with mem.lock:
             if self.closed or self.memory.get(uid) is not mem:
                 return
+            if mem.preview:
+                await restore(self, uid, mem)
             if action == "stop":
                 if mem.source == source:
                     await self.stop(mem)
@@ -291,9 +376,19 @@ class Runtime:
         period, percent, kelvin, fraction = target(self.settings, light, now)
         if mem.period != period:
             boundary = bool(mem.period)
-            mem.reset()
+            if mem.paused and state.state == "on" and not joining:
+                mem.period = period
+                mem.fade_from = None
+            else:
+                mem.reset()
             mem.period = period
-            if boundary and not joining and state.state == "on" and fraction < 1:
+            if (
+                boundary
+                and not mem.paused
+                and not joining
+                and state.state == "on"
+                and fraction < 1
+            ):
                 mem.fade_from = (
                     state.attributes.get("brightness"),
                     state.attributes.get("color_temp_kelvin"),
@@ -335,7 +430,13 @@ class Runtime:
             uid = light["id"]
             mem = self.memory.get(uid)
             state = self.state(uid)
-            if not mem or not self.active(light) or not state or not dimmable(state):
+            if (
+                not mem
+                or mem.preview
+                or not self.active(light)
+                or not state
+                or not dimmable(state)
+            ):
                 continue
             before = mem.period
             data, fraction = self.desired(light, mem, state, now)
@@ -356,6 +457,7 @@ class Runtime:
         state = self.state(uid)
         if (
             not self.closed
+            and not mem.preview
             and self.memory.get(uid) is mem
             and state
             and state.state == "on"
@@ -390,6 +492,9 @@ class Runtime:
             mem = self.memory.get(uid)
             if not mem:
                 continue
+            if mem.preview:
+                mem.preview.cancel_timer()
+                mem.preview = None
             mem.interrupt()
             mem.explicit = monotonic() + 5
             if mem.ramp:
@@ -397,7 +502,7 @@ class Runtime:
 
     @callback
     def changed(self, event):
-        if self.closed or not event.data["entity_id"].startswith("light."):
+        if not event.data["entity_id"].startswith("light."):
             return
         state = event.data["new_state"]
         old = event.data["old_state"]
@@ -405,11 +510,17 @@ class Runtime:
             return
         uid = light["id"]
         mem = self.memory[uid]
+        if mem.preview:
+            mem.preview.observe(state)
+            return
+        if self.closed:
+            return
         if state.state == "off" and old and old.state == "on":
             if mem.ramp:
                 self.task(self.stop(mem))
             manual = mem.manual
             mem.reset()
+            mem.period = target(self.settings, light, dt_util.now())[0]
             if self.active(light) and manual:
                 mem.recall = manual
                 mem.expires = monotonic() + 120

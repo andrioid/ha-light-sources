@@ -77,6 +77,15 @@ configs:
         country: DK
         unit_system: metric
         currency: DKK
+      automation:
+        - alias: Lab button conflict
+          id: lab_button_conflict
+          triggers:
+            - trigger: mqtt
+              topic: "zigbee2mqtt/Office / living/action"
+              payload: button_1_single
+          actions:
+            - delay: "00:00:00"
       frontend:
       config:
       system_health:

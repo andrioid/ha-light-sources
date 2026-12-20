@@ -1,6 +1,6 @@
-var O=globalThis,R=O.ShadowRoot&&(O.ShadyCSS===void 0||O.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,j=Symbol(),se=new WeakMap,E=class{constructor(e,t,i){if(this._$cssResult$=!0,i!==j)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o,t=this.t;if(R&&e===void 0){let i=t!==void 0&&t.length===1;i&&(e=se.get(t)),e===void 0&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),i&&se.set(t,e))}return e}toString(){return this.cssText}},ne=r=>new E(typeof r=="string"?r:r+"",void 0,j),B=(r,...e)=>{let t=r.length===1?r[0]:e.reduce((i,s,n)=>i+(a=>{if(a._$cssResult$===!0)return a.cssText;if(typeof a=="number")return a;throw Error("Value passed to 'css' function must be a 'css' function result: "+a+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+r[n+1],r[0]);return new E(t,r,j)},re=(r,e)=>{if(R)r.adoptedStyleSheets=e.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(let t of e){let i=document.createElement("style"),s=O.litNonce;s!==void 0&&i.setAttribute("nonce",s),i.textContent=t.cssText,r.appendChild(i)}},q=R?r=>r:r=>r instanceof CSSStyleSheet?(e=>{let t="";for(let i of e.cssRules)t+=i.cssText;return ne(t)})(r):r;var{is:Ae,defineProperty:ke,getOwnPropertyDescriptor:Se,getOwnPropertyNames:Ee,getOwnPropertySymbols:Ce,getPrototypeOf:Pe}=Object,L=globalThis,oe=L.trustedTypes,Me=oe?oe.emptyScript:"",ze=L.reactiveElementPolyfillSupport,C=(r,e)=>r,I={toAttribute(r,e){switch(e){case Boolean:r=r?Me:null;break;case Object:case Array:r=r==null?r:JSON.stringify(r)}return r},fromAttribute(r,e){let t=r;switch(e){case Boolean:t=r!==null;break;case Number:t=r===null?null:Number(r);break;case Object:case Array:try{t=JSON.parse(r)}catch{t=null}}return t}},le=(r,e)=>!Ae(r,e),ae={attribute:!0,type:String,converter:I,reflect:!1,useDefault:!1,hasChanged:le};Symbol.metadata??=Symbol("metadata"),L.litPropertyMetadata??=new WeakMap;var $=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??=[]).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=ae){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){let i=Symbol(),s=this.getPropertyDescriptor(e,i,t);s!==void 0&&ke(this.prototype,e,s)}}static getPropertyDescriptor(e,t,i){let{get:s,set:n}=Se(this.prototype,e)??{get(){return this[t]},set(a){this[t]=a}};return{get:s,set(a){let l=s?.call(this);n?.call(this,a),this.requestUpdate(e,l,i)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??ae}static _$Ei(){if(this.hasOwnProperty(C("elementProperties")))return;let e=Pe(this);e.finalize(),e.l!==void 0&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(C("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(C("properties"))){let t=this.properties,i=[...Ee(t),...Ce(t)];for(let s of i)this.createProperty(s,t[s])}let e=this[Symbol.metadata];if(e!==null){let t=litPropertyMetadata.get(e);if(t!==void 0)for(let[i,s]of t)this.elementProperties.set(i,s)}this._$Eh=new Map;for(let[t,i]of this.elementProperties){let s=this._$Eu(t,i);s!==void 0&&this._$Eh.set(s,t)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){let t=[];if(Array.isArray(e)){let i=new Set(e.flat(1/0).reverse());for(let s of i)t.unshift(q(s))}else e!==void 0&&t.push(q(e));return t}static _$Eu(e,t){let i=t.attribute;return i===!1?void 0:typeof i=="string"?i:typeof e=="string"?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??=new Set).add(e),this.renderRoot!==void 0&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){let e=new Map,t=this.constructor.elementProperties;for(let i of t.keys())this.hasOwnProperty(i)&&(e.set(i,this[i]),delete this[i]);e.size>0&&(this._$Ep=e)}createRenderRoot(){let e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return re(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,i){this._$AK(e,i)}_$ET(e,t){let i=this.constructor.elementProperties.get(e),s=this.constructor._$Eu(e,i);if(s!==void 0&&i.reflect===!0){let n=(i.converter?.toAttribute!==void 0?i.converter:I).toAttribute(t,i.type);this._$Em=e,n==null?this.removeAttribute(s):this.setAttribute(s,n),this._$Em=null}}_$AK(e,t){let i=this.constructor,s=i._$Eh.get(e);if(s!==void 0&&this._$Em!==s){let n=i.getPropertyOptions(s),a=typeof n.converter=="function"?{fromAttribute:n.converter}:n.converter?.fromAttribute!==void 0?n.converter:I;this._$Em=s;let l=a.fromAttribute(t,n.type);this[s]=l??this._$Ej?.get(s)??l,this._$Em=null}}requestUpdate(e,t,i,s=!1,n){if(e!==void 0){let a=this.constructor;if(s===!1&&(n=this[e]),i??=a.getPropertyOptions(e),!((i.hasChanged??le)(n,t)||i.useDefault&&i.reflect&&n===this._$Ej?.get(e)&&!this.hasAttribute(a._$Eu(e,i))))return;this.C(e,t,i)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(e,t,{useDefault:i,reflect:s,wrapped:n},a){i&&!(this._$Ej??=new Map).has(e)&&(this._$Ej.set(e,a??t??this[e]),n!==!0||a!==void 0)||(this._$AL.has(e)||(this.hasUpdated||i||(t=void 0),this._$AL.set(e,t)),s===!0&&this._$Em!==e&&(this._$Eq??=new Set).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(t){Promise.reject(t)}let e=this.scheduleUpdate();return e!=null&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[s,n]of this._$Ep)this[s]=n;this._$Ep=void 0}let i=this.constructor.elementProperties;if(i.size>0)for(let[s,n]of i){let{wrapped:a}=n,l=this[s];a!==!0||this._$AL.has(s)||l===void 0||this.C(s,void 0,n,l)}}let e=!1,t=this._$AL;try{e=this.shouldUpdate(t),e?(this.willUpdate(t),this._$EO?.forEach(i=>i.hostUpdate?.()),this.update(t)):this._$EM()}catch(i){throw e=!1,this._$EM(),i}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&=this._$Eq.forEach(t=>this._$ET(t,this[t])),this._$EM()}updated(e){}firstUpdated(e){}};$.elementStyles=[],$.shadowRootOptions={mode:"open"},$[C("elementProperties")]=new Map,$[C("finalized")]=new Map,ze?.({ReactiveElement:$}),(L.reactiveElementVersions??=[]).push("2.1.2");var Z=globalThis,de=r=>r,N=Z.trustedTypes,he=N?N.createPolicy("lit-html",{createHTML:r=>r}):void 0,be="$lit$",v=`lit$${Math.random().toFixed(9).slice(2)}$`,me="?"+v,Ue=`<${me}>`,_=document,M=()=>_.createComment(""),z=r=>r===null||typeof r!="object"&&typeof r!="function",G=Array.isArray,Te=r=>G(r)||typeof r?.[Symbol.iterator]=="function",W=`[ 	
-\f\r]`,P=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,ce=/-->/g,pe=/>/g,y=RegExp(`>|${W}(?:([^\\s"'>=/]+)(${W}*=${W}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`,"g"),ue=/'/g,ge=/"/g,$e=/^(?:script|style|textarea|title)$/i,X=r=>(e,...t)=>({_$litType$:r,strings:e,values:t}),p=X(1),ve=X(2),Be=X(3),A=Symbol.for("lit-noChange"),u=Symbol.for("lit-nothing"),fe=new WeakMap,w=_.createTreeWalker(_,129);function xe(r,e){if(!G(r)||!r.hasOwnProperty("raw"))throw Error("invalid template strings array");return he!==void 0?he.createHTML(e):e}var He=(r,e)=>{let t=r.length-1,i=[],s,n=e===2?"<svg>":e===3?"<math>":"",a=P;for(let l=0;l<t;l++){let o=r[l],d,h,c=-1,f=0;for(;f<o.length&&(a.lastIndex=f,h=a.exec(o),h!==null);)f=a.lastIndex,a===P?h[1]==="!--"?a=ce:h[1]!==void 0?a=pe:h[2]!==void 0?($e.test(h[2])&&(s=RegExp("</"+h[2],"g")),a=y):h[3]!==void 0&&(a=y):a===y?h[0]===">"?(a=s??P,c=-1):h[1]===void 0?c=-2:(c=a.lastIndex-h[2].length,d=h[1],a=h[3]===void 0?y:h[3]==='"'?ge:ue):a===ge||a===ue?a=y:a===ce||a===pe?a=P:(a=y,s=void 0);let g=a===y&&r[l+1].startsWith("/>")?" ":"";n+=a===P?o+Ue:c>=0?(i.push(d),o.slice(0,c)+be+o.slice(c)+v+g):o+v+(c===-2?l:g)}return[xe(r,n+(r[t]||"<?>")+(e===2?"</svg>":e===3?"</math>":"")),i]},U=class r{constructor({strings:e,_$litType$:t},i){let s;this.parts=[];let n=0,a=0,l=e.length-1,o=this.parts,[d,h]=He(e,t);if(this.el=r.createElement(d,i),w.currentNode=this.el.content,t===2||t===3){let c=this.el.content.firstChild;c.replaceWith(...c.childNodes)}for(;(s=w.nextNode())!==null&&o.length<l;){if(s.nodeType===1){if(s.hasAttributes())for(let c of s.getAttributeNames())if(c.endsWith(be)){let f=h[a++],g=s.getAttribute(c).split(v),m=/([.?@])?(.*)/.exec(f);o.push({type:1,index:n,name:m[2],strings:g,ctor:m[1]==="."?V:m[1]==="?"?F:m[1]==="@"?J:S}),s.removeAttribute(c)}else c.startsWith(v)&&(o.push({type:6,index:n}),s.removeAttribute(c));if($e.test(s.tagName)){let c=s.textContent.split(v),f=c.length-1;if(f>0){s.textContent=N?N.emptyScript:"";for(let g=0;g<f;g++)s.append(c[g],M()),w.nextNode(),o.push({type:2,index:++n});s.append(c[f],M())}}}else if(s.nodeType===8)if(s.data===me)o.push({type:2,index:n});else{let c=-1;for(;(c=s.data.indexOf(v,c+1))!==-1;)o.push({type:7,index:n}),c+=v.length-1}n++}}static createElement(e,t){let i=_.createElement("template");return i.innerHTML=e,i}};function k(r,e,t=r,i){if(e===A)return e;let s=i!==void 0?t._$Co?.[i]:t._$Cl,n=z(e)?void 0:e._$litDirective$;return s?.constructor!==n&&(s?._$AO?.(!1),n===void 0?s=void 0:(s=new n(r),s._$AT(r,t,i)),i!==void 0?(t._$Co??=[])[i]=s:t._$Cl=s),s!==void 0&&(e=k(r,s._$AS(r,e.values),s,i)),e}var K=class{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){let{el:{content:t},parts:i}=this._$AD,s=(e?.creationScope??_).importNode(t,!0);w.currentNode=s;let n=w.nextNode(),a=0,l=0,o=i[0];for(;o!==void 0;){if(a===o.index){let d;o.type===2?d=new T(n,n.nextSibling,this,e):o.type===1?d=new o.ctor(n,o.name,o.strings,this,e):o.type===6&&(d=new Q(n,this,e)),this._$AV.push(d),o=i[++l]}a!==o?.index&&(n=w.nextNode(),a++)}return w.currentNode=_,s}p(e){let t=0;for(let i of this._$AV)i!==void 0&&(i.strings!==void 0?(i._$AI(e,i,t),t+=i.strings.length-2):i._$AI(e[t])),t++}},T=class r{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,i,s){this.type=2,this._$AH=u,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=i,this.options=s,this._$Cv=s?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode,t=this._$AM;return t!==void 0&&e?.nodeType===11&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=k(this,e,t),z(e)?e===u||e==null||e===""?(this._$AH!==u&&this._$AR(),this._$AH=u):e!==this._$AH&&e!==A&&this._(e):e._$litType$!==void 0?this.$(e):e.nodeType!==void 0?this.T(e):Te(e)?this.k(e):this._(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==u&&z(this._$AH)?this._$AA.nextSibling.data=e:this.T(_.createTextNode(e)),this._$AH=e}$(e){let{values:t,_$litType$:i}=e,s=typeof i=="number"?this._$AC(e):(i.el===void 0&&(i.el=U.createElement(xe(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===s)this._$AH.p(t);else{let n=new K(s,this),a=n.u(this.options);n.p(t),this.T(a),this._$AH=n}}_$AC(e){let t=fe.get(e.strings);return t===void 0&&fe.set(e.strings,t=new U(e)),t}k(e){G(this._$AH)||(this._$AH=[],this._$AR());let t=this._$AH,i,s=0;for(let n of e)s===t.length?t.push(i=new r(this.O(M()),this.O(M()),this,this.options)):i=t[s],i._$AI(n),s++;s<t.length&&(this._$AR(i&&i._$AB.nextSibling,s),t.length=s)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){let i=de(e).nextSibling;de(e).remove(),e=i}}setConnected(e){this._$AM===void 0&&(this._$Cv=e,this._$AP?.(e))}},S=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,i,s,n){this.type=1,this._$AH=u,this._$AN=void 0,this.element=e,this.name=t,this._$AM=s,this.options=n,i.length>2||i[0]!==""||i[1]!==""?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=u}_$AI(e,t=this,i,s){let n=this.strings,a=!1;if(n===void 0)e=k(this,e,t,0),a=!z(e)||e!==this._$AH&&e!==A,a&&(this._$AH=e);else{let l=e,o,d;for(e=n[0],o=0;o<n.length-1;o++)d=k(this,l[i+o],t,o),d===A&&(d=this._$AH[o]),a||=!z(d)||d!==this._$AH[o],d===u?e=u:e!==u&&(e+=(d??"")+n[o+1]),this._$AH[o]=d}a&&!s&&this.j(e)}j(e){e===u?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??"")}},V=class extends S{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===u?void 0:e}},F=class extends S{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==u)}},J=class extends S{constructor(e,t,i,s,n){super(e,t,i,s,n),this.type=5}_$AI(e,t=this){if((e=k(this,e,t,0)??u)===A)return;let i=this._$AH,s=e===u&&i!==u||e.capture!==i.capture||e.once!==i.once||e.passive!==i.passive,n=e!==u&&(i===u||s);s&&this.element.removeEventListener(this.name,this,i),n&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}},Q=class{constructor(e,t,i){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(e){k(this,e)}};var Oe=Z.litHtmlPolyfillSupport;Oe?.(U,T),(Z.litHtmlVersions??=[]).push("3.3.3");var ye=(r,e,t)=>{let i=t?.renderBefore??e,s=i._$litPart$;if(s===void 0){let n=t?.renderBefore??null;i._$litPart$=s=new T(e.insertBefore(M(),n),n,void 0,t??{})}return s._$AI(r),s};var Y=globalThis,x=class extends ${constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let e=super.createRenderRoot();return this.renderOptions.renderBefore??=e.firstChild,e}update(e){let t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=ye(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return A}};x._$litElement$=!0,x.finalized=!0,Y.litElementHydrateSupport?.({LitElement:x});var Re=Y.litElementPolyfillSupport;Re?.({LitElement:x});(Y.litElementVersions??=[]).push("4.2.2");var we=B`
+var q=globalThis,D=q.ShadowRoot&&(q.ShadyCSS===void 0||q.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,W=Symbol(),re=new WeakMap,E=class{constructor(i,e,t){if(this._$cssResult$=!0,t!==W)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=i,this.t=e}get styleSheet(){let i=this.o,e=this.t;if(D&&i===void 0){let t=e!==void 0&&e.length===1;t&&(i=re.get(e)),i===void 0&&((this.o=i=new CSSStyleSheet).replaceSync(this.cssText),t&&re.set(e,i))}return i}toString(){return this.cssText}},oe=o=>new E(typeof o=="string"?o:o+"",void 0,W),C=(o,...i)=>{let e=o.length===1?o[0]:i.reduce((t,s,n)=>t+(r=>{if(r._$cssResult$===!0)return r.cssText;if(typeof r=="number")return r;throw Error("Value passed to 'css' function must be a 'css' function result: "+r+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+o[n+1],o[0]);return new E(e,o,W)},ae=(o,i)=>{if(D)o.adoptedStyleSheets=i.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let e of i){let t=document.createElement("style"),s=q.litNonce;s!==void 0&&t.setAttribute("nonce",s),t.textContent=e.cssText,o.appendChild(t)}},K=D?o=>o:o=>o instanceof CSSStyleSheet?(i=>{let e="";for(let t of i.cssRules)e+=t.cssText;return oe(e)})(o):o;var{is:Se,defineProperty:Ee,getOwnPropertyDescriptor:Ce,getOwnPropertyNames:Te,getOwnPropertySymbols:Me,getPrototypeOf:Pe}=Object,O=globalThis,le=O.trustedTypes,ze=le?le.emptyScript:"",Re=O.reactiveElementPolyfillSupport,T=(o,i)=>o,V={toAttribute(o,i){switch(i){case Boolean:o=o?ze:null;break;case Object:case Array:o=o==null?o:JSON.stringify(o)}return o},fromAttribute(o,i){let e=o;switch(i){case Boolean:e=o!==null;break;case Number:e=o===null?null:Number(o);break;case Object:case Array:try{e=JSON.parse(o)}catch{e=null}}return e}},he=(o,i)=>!Se(o,i),de={attribute:!0,type:String,converter:V,reflect:!1,useDefault:!1,hasChanged:he};Symbol.metadata??=Symbol("metadata"),O.litPropertyMetadata??=new WeakMap;var $=class extends HTMLElement{static addInitializer(i){this._$Ei(),(this.l??=[]).push(i)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(i,e=de){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(i)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(i,e),!e.noAccessor){let t=Symbol(),s=this.getPropertyDescriptor(i,t,e);s!==void 0&&Ee(this.prototype,i,s)}}static getPropertyDescriptor(i,e,t){let{get:s,set:n}=Ce(this.prototype,i)??{get(){return this[e]},set(r){this[e]=r}};return{get:s,set(r){let l=s?.call(this);n?.call(this,r),this.requestUpdate(i,l,t)},configurable:!0,enumerable:!0}}static getPropertyOptions(i){return this.elementProperties.get(i)??de}static _$Ei(){if(this.hasOwnProperty(T("elementProperties")))return;let i=Pe(this);i.finalize(),i.l!==void 0&&(this.l=[...i.l]),this.elementProperties=new Map(i.elementProperties)}static finalize(){if(this.hasOwnProperty(T("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(T("properties"))){let e=this.properties,t=[...Te(e),...Me(e)];for(let s of t)this.createProperty(s,e[s])}let i=this[Symbol.metadata];if(i!==null){let e=litPropertyMetadata.get(i);if(e!==void 0)for(let[t,s]of e)this.elementProperties.set(t,s)}this._$Eh=new Map;for(let[e,t]of this.elementProperties){let s=this._$Eu(e,t);s!==void 0&&this._$Eh.set(s,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(i){let e=[];if(Array.isArray(i)){let t=new Set(i.flat(1/0).reverse());for(let s of t)e.unshift(K(s))}else i!==void 0&&e.push(K(i));return e}static _$Eu(i,e){let t=e.attribute;return t===!1?void 0:typeof t=="string"?t:typeof i=="string"?i.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(i=>this.enableUpdating=i),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(i=>i(this))}addController(i){(this._$EO??=new Set).add(i),this.renderRoot!==void 0&&this.isConnected&&i.hostConnected?.()}removeController(i){this._$EO?.delete(i)}_$E_(){let i=new Map,e=this.constructor.elementProperties;for(let t of e.keys())this.hasOwnProperty(t)&&(i.set(t,this[t]),delete this[t]);i.size>0&&(this._$Ep=i)}createRenderRoot(){let i=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return ae(i,this.constructor.elementStyles),i}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(i=>i.hostConnected?.())}enableUpdating(i){}disconnectedCallback(){this._$EO?.forEach(i=>i.hostDisconnected?.())}attributeChangedCallback(i,e,t){this._$AK(i,t)}_$ET(i,e){let t=this.constructor.elementProperties.get(i),s=this.constructor._$Eu(i,t);if(s!==void 0&&t.reflect===!0){let n=(t.converter?.toAttribute!==void 0?t.converter:V).toAttribute(e,t.type);this._$Em=i,n==null?this.removeAttribute(s):this.setAttribute(s,n),this._$Em=null}}_$AK(i,e){let t=this.constructor,s=t._$Eh.get(i);if(s!==void 0&&this._$Em!==s){let n=t.getPropertyOptions(s),r=typeof n.converter=="function"?{fromAttribute:n.converter}:n.converter?.fromAttribute!==void 0?n.converter:V;this._$Em=s;let l=r.fromAttribute(e,n.type);this[s]=l??this._$Ej?.get(s)??l,this._$Em=null}}requestUpdate(i,e,t,s=!1,n){if(i!==void 0){let r=this.constructor;if(s===!1&&(n=this[i]),t??=r.getPropertyOptions(i),!((t.hasChanged??he)(n,e)||t.useDefault&&t.reflect&&n===this._$Ej?.get(i)&&!this.hasAttribute(r._$Eu(i,t))))return;this.C(i,e,t)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(i,e,{useDefault:t,reflect:s,wrapped:n},r){t&&!(this._$Ej??=new Map).has(i)&&(this._$Ej.set(i,r??e??this[i]),n!==!0||r!==void 0)||(this._$AL.has(i)||(this.hasUpdated||t||(e=void 0),this._$AL.set(i,e)),s===!0&&this._$Em!==i&&(this._$Eq??=new Set).add(i))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let i=this.scheduleUpdate();return i!=null&&await i,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[s,n]of this._$Ep)this[s]=n;this._$Ep=void 0}let t=this.constructor.elementProperties;if(t.size>0)for(let[s,n]of t){let{wrapped:r}=n,l=this[s];r!==!0||this._$AL.has(s)||l===void 0||this.C(s,void 0,n,l)}}let i=!1,e=this._$AL;try{i=this.shouldUpdate(e),i?(this.willUpdate(e),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(e)):this._$EM()}catch(t){throw i=!1,this._$EM(),t}i&&this._$AE(e)}willUpdate(i){}_$AE(i){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(i)),this.updated(i)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(i){return!0}update(i){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(i){}firstUpdated(i){}};$.elementStyles=[],$.shadowRootOptions={mode:"open"},$[T("elementProperties")]=new Map,$[T("finalized")]=new Map,Re?.({ReactiveElement:$}),(O.reactiveElementVersions??=[]).push("2.1.2");var Y=globalThis,ce=o=>o,I=Y.trustedTypes,pe=I?I.createPolicy("lit-html",{createHTML:o=>o}):void 0,ve="$lit$",y=`lit$${Math.random().toFixed(9).slice(2)}$`,$e="?"+y,Le=`<${$e}>`,k=document,P=()=>k.createComment(""),z=o=>o===null||typeof o!="object"&&typeof o!="function",ee=Array.isArray,Ue=o=>ee(o)||typeof o?.[Symbol.iterator]=="function",F=`[ 	
+\f\r]`,M=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,ue=/-->/g,ge=/>/g,x=RegExp(`>|${F}(?:([^\\s"'>=/]+)(${F}*=${F}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),me=/'/g,fe=/"/g,ye=/^(?:script|style|textarea|title)$/i,te=o=>(i,...e)=>({_$litType$:o,strings:i,values:e}),c=te(1),xe=te(2),Be=te(3),_=Symbol.for("lit-noChange"),p=Symbol.for("lit-nothing"),be=new WeakMap,w=k.createTreeWalker(k,129);function we(o,i){if(!ee(o)||!o.hasOwnProperty("raw"))throw Error("invalid template strings array");return pe!==void 0?pe.createHTML(i):i}var He=(o,i)=>{let e=o.length-1,t=[],s,n=i===2?"<svg>":i===3?"<math>":"",r=M;for(let l=0;l<e;l++){let a=o[l],h,u,d=-1,g=0;for(;g<a.length&&(r.lastIndex=g,u=r.exec(a),u!==null);)g=r.lastIndex,r===M?u[1]==="!--"?r=ue:u[1]!==void 0?r=ge:u[2]!==void 0?(ye.test(u[2])&&(s=RegExp("</"+u[2],"g")),r=x):u[3]!==void 0&&(r=x):r===x?u[0]===">"?(r=s??M,d=-1):u[1]===void 0?d=-2:(d=r.lastIndex-u[2].length,h=u[1],r=u[3]===void 0?x:u[3]==='"'?fe:me):r===fe||r===me?r=x:r===ue||r===ge?r=M:(r=x,s=void 0);let m=r===x&&o[l+1].startsWith("/>")?" ":"";n+=r===M?a+Le:d>=0?(t.push(h),a.slice(0,d)+ve+a.slice(d)+y+m):a+y+(d===-2?l:m)}return[we(o,n+(o[e]||"<?>")+(i===2?"</svg>":i===3?"</math>":"")),t]},R=class o{constructor({strings:i,_$litType$:e},t){let s;this.parts=[];let n=0,r=0,l=i.length-1,a=this.parts,[h,u]=He(i,e);if(this.el=o.createElement(h,t),w.currentNode=this.el.content,e===2||e===3){let d=this.el.content.firstChild;d.replaceWith(...d.childNodes)}for(;(s=w.nextNode())!==null&&a.length<l;){if(s.nodeType===1){if(s.hasAttributes())for(let d of s.getAttributeNames())if(d.endsWith(ve)){let g=u[r++],m=s.getAttribute(d).split(y),v=/([.?@])?(.*)/.exec(g);a.push({type:1,index:n,name:v[2],strings:m,ctor:v[1]==="."?Z:v[1]==="?"?G:v[1]==="@"?J:S}),s.removeAttribute(d)}else d.startsWith(y)&&(a.push({type:6,index:n}),s.removeAttribute(d));if(ye.test(s.tagName)){let d=s.textContent.split(y),g=d.length-1;if(g>0){s.textContent=I?I.emptyScript:"";for(let m=0;m<g;m++)s.append(d[m],P()),w.nextNode(),a.push({type:2,index:++n});s.append(d[g],P())}}}else if(s.nodeType===8)if(s.data===$e)a.push({type:2,index:n});else{let d=-1;for(;(d=s.data.indexOf(y,d+1))!==-1;)a.push({type:7,index:n}),d+=y.length-1}n++}}static createElement(i,e){let t=k.createElement("template");return t.innerHTML=i,t}};function A(o,i,e=o,t){if(i===_)return i;let s=t!==void 0?e._$Co?.[t]:e._$Cl,n=z(i)?void 0:i._$litDirective$;return s?.constructor!==n&&(s?._$AO?.(!1),n===void 0?s=void 0:(s=new n(o),s._$AT(o,e,t)),t!==void 0?(e._$Co??=[])[t]=s:e._$Cl=s),s!==void 0&&(i=A(o,s._$AS(o,i.values),s,t)),i}var Q=class{constructor(i,e){this._$AV=[],this._$AN=void 0,this._$AD=i,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(i){let{el:{content:e},parts:t}=this._$AD,s=(i?.creationScope??k).importNode(e,!0);w.currentNode=s;let n=w.nextNode(),r=0,l=0,a=t[0];for(;a!==void 0;){if(r===a.index){let h;a.type===2?h=new L(n,n.nextSibling,this,i):a.type===1?h=new a.ctor(n,a.name,a.strings,this,i):a.type===6&&(h=new X(n,this,i)),this._$AV.push(h),a=t[++l]}r!==a?.index&&(n=w.nextNode(),r++)}return w.currentNode=k,s}p(i){let e=0;for(let t of this._$AV)t!==void 0&&(t.strings!==void 0?(t._$AI(i,t,e),e+=t.strings.length-2):t._$AI(i[e])),e++}},L=class o{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(i,e,t,s){this.type=2,this._$AH=p,this._$AN=void 0,this._$AA=i,this._$AB=e,this._$AM=t,this.options=s,this._$Cv=s?.isConnected??!0}get parentNode(){let i=this._$AA.parentNode,e=this._$AM;return e!==void 0&&i?.nodeType===11&&(i=e.parentNode),i}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(i,e=this){i=A(this,i,e),z(i)?i===p||i==null||i===""?(this._$AH!==p&&this._$AR(),this._$AH=p):i!==this._$AH&&i!==_&&this._(i):i._$litType$!==void 0?this.$(i):i.nodeType!==void 0?this.T(i):Ue(i)?this.k(i):this._(i)}O(i){return this._$AA.parentNode.insertBefore(i,this._$AB)}T(i){this._$AH!==i&&(this._$AR(),this._$AH=this.O(i))}_(i){this._$AH!==p&&z(this._$AH)?this._$AA.nextSibling.data=i:this.T(k.createTextNode(i)),this._$AH=i}$(i){let{values:e,_$litType$:t}=i,s=typeof t=="number"?this._$AC(i):(t.el===void 0&&(t.el=R.createElement(we(t.h,t.h[0]),this.options)),t);if(this._$AH?._$AD===s)this._$AH.p(e);else{let n=new Q(s,this),r=n.u(this.options);n.p(e),this.T(r),this._$AH=n}}_$AC(i){let e=be.get(i.strings);return e===void 0&&be.set(i.strings,e=new R(i)),e}k(i){ee(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,t,s=0;for(let n of i)s===e.length?e.push(t=new o(this.O(P()),this.O(P()),this,this.options)):t=e[s],t._$AI(n),s++;s<e.length&&(this._$AR(t&&t._$AB.nextSibling,s),e.length=s)}_$AR(i=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);i!==this._$AB;){let t=ce(i).nextSibling;ce(i).remove(),i=t}}setConnected(i){this._$AM===void 0&&(this._$Cv=i,this._$AP?.(i))}},S=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(i,e,t,s,n){this.type=1,this._$AH=p,this._$AN=void 0,this.element=i,this.name=e,this._$AM=s,this.options=n,t.length>2||t[0]!==""||t[1]!==""?(this._$AH=Array(t.length-1).fill(new String),this.strings=t):this._$AH=p}_$AI(i,e=this,t,s){let n=this.strings,r=!1;if(n===void 0)i=A(this,i,e,0),r=!z(i)||i!==this._$AH&&i!==_,r&&(this._$AH=i);else{let l=i,a,h;for(i=n[0],a=0;a<n.length-1;a++)h=A(this,l[t+a],e,a),h===_&&(h=this._$AH[a]),r||=!z(h)||h!==this._$AH[a],h===p?i=p:i!==p&&(i+=(h??"")+n[a+1]),this._$AH[a]=h}r&&!s&&this.j(i)}j(i){i===p?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,i??"")}},Z=class extends S{constructor(){super(...arguments),this.type=3}j(i){this.element[this.name]=i===p?void 0:i}},G=class extends S{constructor(){super(...arguments),this.type=4}j(i){this.element.toggleAttribute(this.name,!!i&&i!==p)}},J=class extends S{constructor(i,e,t,s,n){super(i,e,t,s,n),this.type=5}_$AI(i,e=this){if((i=A(this,i,e,0)??p)===_)return;let t=this._$AH,s=i===p&&t!==p||i.capture!==t.capture||i.once!==t.once||i.passive!==t.passive,n=i!==p&&(t===p||s);s&&this.element.removeEventListener(this.name,this,t),n&&this.element.addEventListener(this.name,this,i),this._$AH=i}handleEvent(i){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,i):this._$AH.handleEvent(i)}},X=class{constructor(i,e,t){this.element=i,this.type=6,this._$AN=void 0,this._$AM=e,this.options=t}get _$AU(){return this._$AM._$AU}_$AI(i){A(this,i)}};var Ne=Y.litHtmlPolyfillSupport;Ne?.(R,L),(Y.litHtmlVersions??=[]).push("3.3.3");var ke=(o,i,e)=>{let t=e?.renderBefore??i,s=t._$litPart$;if(s===void 0){let n=e?.renderBefore??null;t._$litPart$=s=new L(i.insertBefore(P(),n),n,void 0,e??{})}return s._$AI(o),s};var ie=globalThis,b=class extends ${constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let i=super.createRenderRoot();return this.renderOptions.renderBefore??=i.firstChild,i}update(i){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(i),this._$Do=ke(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return _}};b._$litElement$=!0,b.finalized=!0,ie.litElementHydrateSupport?.({LitElement:b});var qe=ie.litElementPolyfillSupport;qe?.({LitElement:b});(ie.litElementVersions??=[]).push("4.2.2");var _e=C`
   * {
     box-sizing: border-box;
   }
@@ -769,49 +769,289 @@ var O=globalThis,R=O.ShadowRoot&&(O.ShadyCSS===void 0||O.ShadyCSS.nativeShadow)&
       font-size: 21px;
     }
   }
-`;var te=r=>r.charAt(0).toUpperCase()+r.slice(1),ee=r=>r==="pair"?"Up + Down":Number(r)?"Key "+r:te(r),D=r=>Number(r.start.slice(0,2))*60+Number(r.start.slice(3)),b=r=>p`<ha-icon .icon=${"mdi:"+r}></ha-icon>`,ie=class extends x{constructor(){super(...arguments);this.error="";this.query="";this.tab="lights";this.expanded="";this.device="";this.newLight="";this.busy=!1;this.minute=1325}static{this.styles=we}static{this.properties={hass:{attribute:!1},data:{state:!0},error:{state:!0},query:{state:!0},tab:{state:!0},expanded:{state:!0},editor:{state:!0},device:{state:!0},newLight:{state:!0},busy:{state:!0},minute:{state:!0}}}get config(){return this.data.settings}get dialog(){return this.renderRoot.querySelector("dialog")}get available(){return this.data.lights.filter(t=>t.available&&!this.config.lights.some(i=>i.id===t.id)).sort((t,i)=>t.name.localeCompare(i.name))}info(t){return this.data.lights.find(i=>i.id===t)}controller(t){return this.data.controllers.find(i=>i.ieee===t)}firstUpdated(){this.load()}async load(t){if(!this.busy){this.busy=!0,this.error="";try{this.data=await this.hass.callWS(t?{type:"light_sources/save",settings:t,revision:this.data.revision}:{type:"light_sources/inventory"}),this.editor&&this.close()}catch(i){this.error=i.message||"Unable to reach Light Sources. Refresh to retry."}finally{this.busy=!1,this.requestUpdate()}}}async edit(t){this.error="",this.device=t.kind==="button"&&t.index!==void 0?this.config.lights.find(i=>i.id===t.id).buttons[t.index].ieee:this.data?.controllers[0]?.ieee??"",t.kind==="add"&&(this.newLight=this.available[0]?.id??""),this.editor=t,await this.updateComplete,this.dialog.showModal()}close(){this.dialog.close(),this.editor=void 0,this.error=""}toggle(t){let i=structuredClone(this.config);if(t){let s=i.lights.find(n=>n.id===t);s.enabled=!s.enabled}else i.enabled=!i.enabled;this.load(i)}submit(t,i=!1){t.preventDefault();let s=new FormData(t.currentTarget),n=o=>String(s.get(o)??""),a=this.editor,l=structuredClone(this.config);if(a.kind==="add"){let o=n("light");if(!o)return;l.lights.push({id:o,buttons:[],enabled:this.info(o).dim&&s.has("enabled"),overrides:{}}),this.expanded=o,this.query=""}else if(a.kind==="period"){let o=a.index??l.periods.length,d=l.periods[o],h={name:n("name").trim(),start:n("start"),brightness:+n("brightness"),kelvin:+n("kelvin")};if(i?l.periods.splice(o,1):l.periods[o]=h,d)for(let c of l.lights){let f=Object.entries(c.overrides);c.overrides=Object.fromEntries(f.filter(([g])=>!i||g!==d.name).map(([g,m])=>[g===d.name?h.name:g,m]))}}else{let o=l.lights.find(d=>d.id===a.id);if(a.kind==="remove"&&l.lights.splice(l.lights.indexOf(o),1),a.kind==="brightness"&&(o.overrides=Object.fromEntries(l.periods.flatMap((d,h)=>n(String(h))?[[d.name,+n(String(h))]]:[]))),a.kind==="button")if(i)o.buttons.splice(a.index,1);else{let d=this.controller(this.device);if(!d||!n("key"))return;o.buttons[a.index??o.buttons.length]={device_id:d.device_id,ieee:d.ieee,key:n("key"),behavior:n("behavior")||"toggle"}}}this.load(l)}owner(t,i,s){return this.config.lights.find(n=>n.buttons.some(a=>a!==s&&a.ieee===t&&a.key===i))}buttonForm(t,i){let s=this.data.controllers,n=this.controller(this.device),a=n?.keys.includes("pair"),l=n?.keys.includes("1"),o=n?.keys.find(h=>!this.owner(n.ieee,h,i)),d=i&&i.ieee===n?.ieee?i.key:o;return p`<label
-        >Controller<select
-          required
-          @change=${h=>this.device=h.target.value}
+  .room > summary {
+    padding: 10px 0;
+    font-size: 15px;
+  }
+  .room {
+    margin: 12px 0;
+  }
+  .room article:first-of-type {
+    margin-top: 0;
+  }
+  .event,
+  .testrow {
+    display: grid;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 0;
+    padding: 8px 0;
+  }
+  .event {
+    grid-template-columns: 75px 1fr 1fr 1.1fr;
+    border-top: 1px solid var(--divider-color);
+    overflow-wrap: anywhere;
+  }
+  .testrow {
+    grid-template-columns: 1fr 78px 90px;
+  }
+  .testrow small {
+    font-weight: 400;
+  }
+  .warning,
+  .related {
+    background: var(--ls-soft);
+    padding: 10px 16px;
+    font-size: 13px;
+    border-left: 3px solid var(--primary-color);
+    overflow-wrap: anywhere;
+  }
+  .warning {
+    background: color-mix(in srgb, #ffb122 12%, var(--card-background-color));
+    border-color: #e59115;
+  }
+  .warning a,
+  .related a {
+    color: var(--ls-blue);
+  }
+  .problem {
+    font-weight: 550;
+    color: light-dark(#92540c, #ffcd77);
+  }
+  .identify {
+    background: var(--ls-soft);
+    margin-bottom: 8px;
+  }
+  dialog {
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+  dialog footer {
+    background: var(--card-background-color);
+    position: sticky;
+    bottom: -18px;
+    padding: 12px 0;
+  }
+  @media (max-width: 650px) {
+    nav button {
+      padding: 12px 8px;
+      font-size: 13px;
+    }
+    .event {
+      grid-template-columns: 1fr 1fr;
+    }
+    .testrow {
+      grid-template-columns: 1fr 65px 72px;
+      gap: 5px;
+    }
+    .testrow label {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .testrow button {
+      padding: 4px;
+    }
+    .testrow small {
+      font-size: 11px;
+    }
+  }
+`;function U(o){return o.toLowerCase().replaceAll("\xE5","aa").replaceAll("\xF8","oe").replaceAll("\xE6","ae").normalize("NFD").replace(/\p{M}/gu,"").trim()}var se=class extends b{constructor(){super(...arguments);this.items=[];this.label="";this.selected="";this.query="";this.index=0;this.open=!1}static{this.properties={items:{attribute:!1},label:{},selected:{},query:{state:!0},index:{state:!0},open:{state:!0}}}static{this.styles=C`
+    :host {
+      display: block;
+      margin: 16px 0;
+      font: inherit;
+    }
+    input {
+      font: inherit;
+      background: var(--card-background-color);
+      color: inherit;
+      border: 1px solid var(--divider-color);
+      border-radius: 10px;
+      width: 100%;
+      padding: 12px;
+      box-sizing: border-box;
+      margin: 6px 0;
+    }
+    input:focus {
+      outline: 2px solid var(--primary-color);
+    }
+    [role="listbox"] {
+      border: 1px solid var(--divider-color);
+      border-radius: 10px;
+      overflow: auto;
+      max-height: min(230px, 30vh);
+    }
+    [role="option"],
+    p {
+      padding: 9px 12px;
+      cursor: pointer;
+    }
+    [role="option"]:hover,
+    [aria-selected="true"] {
+      background: var(--ls-soft);
+    }
+    small {
+      display: block;
+      color: var(--secondary-text-color);
+      margin-top: 3px;
+    }
+  `}get results(){let e=U(this.query).split(/\s+/);return this.items.filter(t=>e.every(s=>U(t.name+" "+t.detail+" "+t.terms).includes(s)))}choose(e){this.open=!1,this.query="",this.index=0,this.dispatchEvent(new CustomEvent("pick",{detail:e.value}))}key(e){let t=this.results;if(e.key==="Escape"&&this.open){e.preventDefault(),e.stopPropagation(),this.open=!1,this.query="";return}if(e.key==="Enter"&&this.open){e.preventDefault(),t[this.index]&&this.choose(t[this.index]);return}(e.key==="ArrowUp"||e.key==="ArrowDown")&&(e.preventDefault(),this.index=this.open?Math.max(0,Math.min(t.length-1,this.index+(e.key==="ArrowUp"?-1:1))):0,this.open=!0,this.updateComplete.then(()=>this.renderRoot.querySelector("[aria-selected=true]")?.scrollIntoView({block:"nearest"})))}render(){let e=this.items.find(t=>t.value===this.selected);return c`<label
+        >${this.label}<input
+          role="combobox"
+          autocomplete="off"
+          aria-autocomplete="list"
+          aria-controls="choices"
+          aria-expanded=${this.open}
+          aria-activedescendant=${this.open?"choice"+this.index:""}
+          placeholder=${"Search "+this.label.toLowerCase()+"s"}
+          .value=${this.open?this.query:e?.name??""}
+          @focus=${()=>{this.open=!0,this.index=0}}
+          @click=${()=>this.open=!0}
+          @input=${t=>{this.query=t.target.value,this.index=0,this.open=!0}}
+          @keydown=${this.key}
+          @blur=${()=>window.setTimeout(()=>{this.matches(":focus-within")||(this.open=!1,this.query="")},150)}
+      /></label>
+      ${this.open?c`<div id="choices" role="listbox">${this.results.length?this.results.map((t,s)=>c`<div id=${"choice"+s} role="option" aria-selected=${this.index===s} @mousedown=${n=>n.preventDefault()} @click=${()=>this.choose(t)}>${t.name}<small>${t.detail}</small></div>`):c`<p>No matching ${this.label.toLowerCase()}s</p>`}</div>`:null}`}};customElements.define("source-search",se);var B=o=>o.charAt(0).toUpperCase()+o.slice(1),H=o=>o==="pair"?"Up + Down":Number(o)?"Key "+o:B(o),j=o=>Number(o.start.slice(0,2))*60+Number(o.start.slice(3)),f=o=>c`<ha-icon .icon=${"mdi:"+o}></ha-icon>`,ne=class extends b{constructor(){super(...arguments);this.error="";this.query="";this.tab="lights";this.expanded="";this.device="";this.newLight="";this.busy=!1;this.minute=1325;this.level=0;this.testIndex=-1;this.testing="";this.pending=Promise.resolve();this.debounce=0;this.expiry=0;this.timer=0;this.polls=0;this.polling=!1;this.collapsed=new Set;this.key="";this.confirming=!1;this.listening=0;this.detected="";this.afterSeq=0}static{this.styles=_e}static{this.properties={hass:{attribute:!1},data:{state:!0},error:{state:!0},query:{state:!0},tab:{state:!0},expanded:{state:!0},editor:{state:!0},device:{state:!0},newLight:{state:!0},busy:{state:!0},minute:{state:!0},key:{state:!0},confirming:{state:!0},listening:{state:!0},detected:{state:!0},level:{state:!0},testIndex:{state:!0}}}get config(){return this.data.settings}get dialog(){return this.renderRoot.querySelector("dialog")}get available(){return this.data.lights.filter(e=>e.available&&!this.config.lights.some(t=>t.id===e.id)).sort((e,t)=>e.name.localeCompare(t.name))}info(e){return this.data.lights.find(t=>t.id===e)}controller(e){return this.data.controllers.find(t=>t.ieee===e)}firstUpdated(){this.load()}async load(e){if(!this.busy){this.busy=!0,this.error="";try{this.data=await this.hass.callWS(e?{type:"light_sources/save",settings:e,revision:this.data.revision}:{type:"light_sources/inventory"}),this.editor&&this.close()}catch(t){this.error=t.message||"Unable to reach Light Sources. Refresh to retry."}finally{this.busy=!1,this.requestUpdate()}}}async edit(e){this.error="";let t=e.kind==="button"&&e.index!==void 0?this.config.lights.find(s=>s.id===e.id)?.buttons[e.index]:void 0;this.pick(t?.ieee??"",t?.key),this.newLight="",this.editor=e,await this.updateComplete,this.dialog.showModal(),(e.kind==="add"||e.kind==="button"&&e.index===void 0)&&this.dialog.querySelector("source-search")?.shadowRoot?.querySelector("input")?.focus()}async close(){this.listening=0,await this.stopTesting()&&(this.dialog.close(),this.editor=void 0,this.error="")}toggle(e){let t=structuredClone(this.config);if(e){let s=t.lights.find(n=>n.id===e);s.enabled=!s.enabled}else t.enabled=!t.enabled;this.load(t)}async submit(e,t=!1){e.preventDefault();let s=new FormData(e.currentTarget),n=a=>String(s.get(a)??""),r=this.editor,l=structuredClone(this.config);if(r.kind==="add"){let a=this.newLight;if(!a)return;l.lights.push({id:a,buttons:[],enabled:this.info(a).dim&&s.has("enabled"),overrides:{}}),this.expanded=a,this.query=""}else if(r.kind==="period"){let a=r.index??l.periods.length,h=l.periods[a],u={name:n("name").trim(),start:n("start"),brightness:+n("brightness"),kelvin:+n("kelvin")};if(t?l.periods.splice(a,1):l.periods[a]=u,h)for(let d of l.lights){let g=Object.entries(d.overrides);d.overrides=Object.fromEntries(g.filter(([m])=>!t||m!==h.name).map(([m,v])=>[m===h.name?u.name:m,v]))}}else{let a=l.lights.find(h=>h.id===r.id);if(r.kind==="remove"&&l.lights.splice(l.lights.indexOf(a),1),r.kind==="brightness"&&(a.overrides=Object.fromEntries(l.periods.flatMap((h,u)=>n(String(u))?[[h.name,+n(String(u))]]:[]))),r.kind==="button")if(t)a.buttons.splice(r.index,1);else{let h=this.controller(this.device);if(!h||!n("key"))return;let u=r.index===void 0?void 0:this.config.lights.find(g=>g.id===r.id).buttons[r.index],d=this.owner(h.ieee,n("key"),u);if(d&&!this.confirming){this.confirming=!0;return}if(d){let g=l.lights.find(m=>m.id===d.id);g.buttons=g.buttons.filter(m=>m.ieee!==h.ieee||m.key!==n("key"))}a.buttons[r.index??a.buttons.length]={device_id:h.device_id,ieee:h.ieee,key:n("key"),behavior:n("behavior")||"toggle"}}}await this.stopTesting()&&this.load(l)}owner(e,t,s){return this.config.lights.find(n=>n.buttons.some(r=>r!==s&&r.ieee===e&&r.key===t))}connectedCallback(){super.connectedCallback(),this.timer=window.setInterval(()=>{this.poll()},1e3)}disconnectedCallback(){window.clearInterval(this.timer),this.stopTesting(),super.disconnectedCallback()}async poll(){if(!this.hass||this.busy||this.polling||document.hidden||this.editor&&!this.listening||!this.listening&&++this.polls%4!==0)return;this.polling=!0;let e=this.data;try{let t=await this.hass.callWS({type:"light_sources/inventory"});if(this.busy||this.data!==e)return;if(!this.editor){this.data=t;return}if(!this.listening)return;let s=t.events.find(n=>n.seq>this.afterSeq&&n.key&&!n.gesture.endsWith("release")&&n.gesture!=="brightness_stop");s&&this.controller(s.ieee)?(this.pick(s.ieee,s.key),this.detected="Detected "+s.controller+" \xB7 "+H(s.key)):Date.now()>this.listening&&(this.listening=0,this.detected="No supported gesture detected. Try again.")}catch{this.error="Could not refresh Light Sources. Check your connection."}finally{this.polling=!1}}async identify(){if(this.listening){this.listening=0;return}let e=this.editor;try{let t=await this.hass.callWS({type:"light_sources/inventory"});if(this.editor!==e)return;this.afterSeq=t.events[0]?.seq??0,this.detected="",this.listening=Date.now()+2e4}catch{this.error="Could not start identification."}}pick(e,t=""){this.device=e,this.key=t,this.listening=0,this.detected="",this.confirming=!1}async resume(e){try{await this.hass.callWS({type:"light_sources/control",action:"resume",uid:e}),await this.load()}catch(t){this.error=t.message}}async stopTesting(){clearTimeout(this.debounce),clearTimeout(this.expiry);let e=this.testing;if(this.testing="",this.testIndex=-1,!e)return!0;try{return await this.pending,await this.hass.callWS({type:"light_sources/control",action:"stop",uid:e}),!0}catch(t){return this.error=t.message,!1}}preview(e,t,s){let n=this.config.periods[t].name;if(!Number.isInteger(s)||s<1||s>100){this.error="Choose a brightness from 1 to 100%.";return}this.error="",this.testing=e,this.testIndex=t,this.level=s,clearTimeout(this.expiry),this.expiry=window.setTimeout(()=>{this.stopTesting()},59e3),clearTimeout(this.debounce),this.debounce=window.setTimeout(()=>{this.pending=this.pending.then(async()=>{if(!(this.testing!==e||this.testIndex!==t||this.level!==s))try{await this.hass.callWS({type:"light_sources/control",action:"preview",uid:e,period:n,level:s})}catch(r){this.error=r.message}})},100)}brightness(e){return c`${this.config.periods.map((t,s)=>c` <div class="testrow">
+              <label
+                >${t.name}<small
+                  >${t.start} · ${t.brightness}% default</small
+                ></label
+              >
+              <input
+                aria-label=${t.name+" brightness"}
+                type="number"
+                name=${s}
+                min="1"
+                max="100"
+                placeholder=${t.brightness+"%"}
+                .value=${String(Object.hasOwn(e.overrides,t.name)?e.overrides[t.name]:"")}
+                @input=${n=>{let r=n.target;this.testIndex===s&&r.validity.valid&&this.preview(e.id,s,Number(r.value||t.brightness))}}
+              />
+              <button
+                type="button"
+                @click=${()=>this.preview(e.id,s,Number(this.dialog.querySelector('input[name="'+s+'"]')?.value||t.brightness))}
+              >
+                ${f("play-outline")}Test
+              </button>
+            </div>
+            ${this.testIndex===s?c`<div class="note">
+                    <strong
+                      >Testing ${t.name} ·
+                      ${this.level}%${this.info(e.id)?.color?" \xB7 "+t.kelvin+" K":""}</strong
+                    >
+                    <input
+                      type="range"
+                      min="1"
+                      max="100"
+                      aria-label="Test brightness"
+                      .value=${String(this.level)}
+                      @input=${n=>{let r=n.target.value;this.dialog.querySelector('input[name="'+s+'"]').value=r,this.preview(e.id,s,+r)}}
+                    />
+                    <button type="button" @click=${()=>this.stopTesting()}>
+                      Stop testing
+                    </button>
+                  </div>`:p}`)}
+      <small
+        >Test uses unsaved values and may turn on this light. Stop, save or
+        cancel to restore its original state. Tests stop after one minute of
+        inactivity.</small
+      >`}warnings(e,t,s){return e?e.automations.map(n=>{let r=n.gestures.some(l=>e.gestures[l]===t&&(s||!/hold|release|brightness_/.test(l)));return c`<div class=${r&&n.enabled?"warning":"related"}>
+        <strong
+          >${r?"Matching trigger":"Same controller"} ·
+          ${n.enabled?"Enabled":"Disabled"}</strong
         >
-          ${n?u:p`<option value="">Select a controller</option>`}
-          ${s.map(h=>p`<option value=${h.ieee} .selected=${h===n}>${h.name} · ${h.model}</option>`)}
-        </select></label
+        <div>
+          ${n.name} ·
+          <a
+            target="_blank"
+            rel="noopener"
+            href=${n.id?"/config/automation/edit/"+encodeURIComponent(n.id):"/config/automation/dashboard"}
+            >View automation ↗</a
+          >
+        </div>
+      </div>`}):p}issues(e){let t=[];return this.info(e.id)?this.info(e.id)?.available||t.push("Light unavailable"):t.push("Light removed"),e.buttons.length&&(this.data?.mqtt?this.data.received?e.buttons.some(s=>!this.controller(s.ieee)?.keys.includes(s.key))&&t.push("Binding needs repair"):t.push("Waiting for inventory"):t.push("MQTT disconnected"),e.buttons.some(s=>{let n=this.controller(s.ieee);return n?.automations.some(r=>r.enabled&&r.gestures.some(l=>n.gestures[l]===s.key&&(this.info(e.id)?.dim||!/hold|release|brightness_/.test(l))))})&&t.push("Automation overlap")),t.join(" \xB7 ")}buttonForm(e,t){let s=this.info(e.id)?.area,n=[...this.data.controllers].sort((d,g)=>+(!!s&&g.area===s)-+(!!s&&d.area===s)||d.name.localeCompare(g.name)),r=this.controller(this.device),l=r?.keys.includes("pair"),a=r?.model==="QUAD-ZIG-SW",h=this.owner(this.device,this.key,t),u=n.map(d=>({value:d.ieee,name:d.name,detail:[d.area,d.model,d.keys.filter(g=>!this.owner(d.ieee,g,t)).length+" of "+d.keys.length+" available"].filter(Boolean).join(" \xB7 "),terms:d.device_id+" "+d.ieee}));return c`<source-search
+        label="Controller"
+        .selected=${this.device}
+        .items=${u}
+        @pick=${d=>this.pick(d.detail)}
+      ></source-search>
+      <button class="identify" type="button" @click=${this.identify}>
+        ${f("gesture-tap-button")}${this.listening?"Stop listening":"Identify by pressing a button"}
+      </button>
+      <small role="status"
+        >${this.listening?"Press a key now. Existing actions will still run.":this.detected}</small
       >
-      ${n?p` <fieldset>
-                <legend>${a||l?"Key":"Gesture"}</legend>
-                ${n.keys.map(h=>{let c=this.owner(n.ieee,h,i);return p`<label class="choice"
+      ${r?c` <fieldset>
+                <legend>${l||a?"Key":"Gesture"}</legend>
+                ${r.keys.map(d=>{let g=this.owner(r.ieee,d,t);return c`<label class="choice"
                     ><input
                       type="radio"
                       name="key"
-                      value=${h}
+                      value=${d}
                       required
-                      ?disabled=${!!c}
-                      .checked=${d===h}
-                    /><span class="grow">${ee(h)}</span
+                      .checked=${this.key===d}
+                      @change=${()=>{this.key=d,this.confirming=!1}}
+                    />
+                    <span class="grow">${H(d)}</span
                     ><small
-                      >${c?"Assigned to "+(this.info(c.id)?.name??c.id):"Available"}</small
+                      >${g?"Assigned to "+(this.info(g.id)?.name??"removed light"):"Available"}</small
                     ></label
                   >`})}
               </fieldset>
-              ${a?u:p`<label
+              ${l?p:c`<label
                       >Press behaviour<select name="behavior">
-                        ${["toggle","on","off"].map(h=>p`<option .selected=${i?.behavior===h} value=${h}>${te(h)}</option>`)}
+                        ${["toggle","on","off"].map(d=>c`<option .selected=${t?.behavior===d} value=${d}>${B(d)}</option>`)}
                       </select></label
                     >`}
-              <p class="note">
-                ${a?"Up turns on and Down turns off. Arrows stay free.":l?"Double and triple presses stay free.":"Each gesture can control a different light. Long is a press."}
-                ${this.info(t.id)?.dim&&(a||l)?(a?"Hold Up to brighten or Down to dim.":"Hold to alternate dimming direction.")+" From off, hold to brighten from minimum. Release to stop. Full range in 8 seconds.":""}
-              </p>`:p`<p>
-              Controller unavailable. Check MQTT discovery and refresh.
-            </p>`}`}modal(){let t=this.editor;if(!t)return u;let i="",s=u,n=!1,a=!1;if(t.kind==="add")i="Add light",a=!this.available.length,s=a?p`<p>No other available lights. Refresh after discovery.</p>`:p`<label
-              >Light<select
-                name="light"
-                @change=${l=>this.newLight=l.target.value}
+              <small
+                >${l?"Up turns on and Down turns off. Arrows stay free.":a?"Double and triple presses stay free.":"Long is a press. Each gesture can control a different light."}
+                ${this.info(e.id)?.dim&&(l||a)?"Hold to dim. From off, hold to brighten from minimum. Release to stop.":""}</small
               >
-                ${this.available.map(l=>p`<option value=${l.id}>${l.name} · ${l.entity}</option>`)}
-              </select></label
-            >${this.info(this.newLight)?.dim?p`<label class="switch"
+              ${h?c`<div class="warning">
+                      <b>Button already assigned</b>
+                      <div>
+                        Moving ${r.name} · ${H(this.key)} will remove it
+                        from
+                        ${this.info(h.id)?.name??"the previous light"} and
+                        assign it to
+                        ${this.info(e.id)?.name}.${t?" This replaces the binding being edited.":""}
+                      </div>
+                    </div>`:p}
+              ${this.warnings(r,this.key,!!this.info(e.id)?.dim)}
+              <small
+                >${this.data.automations?"Checks cover visible triggers and controller references. Templates may hide other matches.":"Automation checks unavailable."}
+                Existing automations remain active.</small
+              >`:t?c`<p>Choose a controller to repair this binding.</p>`:p}`}group(e){let t=new Map;for(let s of e){let n=this.info(s.id)?.area||"Unassigned";t.has(n)||t.set(n,[]),t.get(n).push(s)}return[...t].sort(([s],[n])=>s.localeCompare(n)).map(([s,n])=>c`<details
+            class="room"
+            .open=${!!this.query||!this.collapsed.has(s)}
+            @toggle=${r=>{this.query||(r.target.open?this.collapsed.delete(s):this.collapsed.add(s))}}
+          >
+            <summary>${s} · ${n.length}</summary>
+            ${n.map(r=>this.card(r))}
+          </details>`)}diagnostics(){let e=this.data;return c`<section class="card panel">
+        <h2>Connection health</h2>
+        <p>MQTT · ${e.mqtt?"Connected":"Disconnected"}</p>
+        <p>Zigbee2MQTT inventory · ${e.received?"Received":"Waiting"}</p>
+        <p>
+          Automation checks · ${e.automations?"Available":"Unavailable"}
+        </p>
+        ${this.config.lights.filter(t=>this.issues(t)).map(t=>c`<button
+                @click=${()=>{this.tab="lights",this.query="",this.collapsed.clear(),this.expanded=t.id}}
+              >
+                ${this.info(t.id)?.name??"Removed light"} · ${this.issues(t)}
+              </button>`)}
+      </section>
+      <section class="card panel">
+        <h2>Recent activity</h2>
+        <p>Last 20 button events · Cleared on restart</p>
+        ${e.events.length?e.events.map(t=>c`<div class="event"><small>${t.time}</small><b>${t.controller}</b><span>${t.gesture}</span><span>${t.result}</span></div>`):c`<p>No button activity yet.</p>`}
+      </section>`}modal(){let e=this.editor;if(!e)return p;let t="",s=p,n=!1,r=!1;if(e.kind==="add")t="Add light",r=!this.newLight,s=this.available.length?c` <source-search
+              label="Light"
+              .selected=${this.newLight}
+              .items=${this.available.map(l=>({value:l.id,name:l.name,detail:[l.area,l.dim?"Dimmable":"On/off",l.entity].filter(Boolean).join(" \xB7 "),terms:l.id}))}
+              @pick=${l=>this.newLight=l.detail}
+            ></source-search>
+            ${this.info(this.newLight)?.dim?c`<label class="switch"
                     ><input
                       type="checkbox"
                       role="switch"
@@ -822,7 +1062,7 @@ var O=globalThis,R=O.ShadowRoot&&(O.ShadyCSS===void 0||O.ShadyCSS.nativeShadow)&
                         >${this.config.enabled?"If this light is on, apply the current schedule when saved.":"Paused by the global switch."}</small
                       ></span
                     ></label
-                  >`:u}`;else if(t.kind==="period"){let l=t.index===void 0?void 0:this.config.periods[t.index];i=l?"Edit period":"Add period",n=!!l&&this.config.periods.length>1,s=p`<p>Home Assistant local time · 15-minute fade</p>
+                  >`:p}`:c`<p>No other available lights. Refresh after discovery.</p>`;else if(e.kind==="period"){let l=e.index===void 0?void 0:this.config.periods[e.index];t=l?"Edit period":"Add period",n=!!l&&this.config.periods.length>1,s=c`<p>Home Assistant local time · 15-minute fade</p>
         <label
           >Name<input
             name="name"
@@ -854,81 +1094,84 @@ var O=globalThis,R=O.ShadowRoot&&(O.ShadyCSS===void 0||O.ShadyCSS.nativeShadow)&
             max="6329"
             required
             .value=${String(l?.kelvin??3e3)}
-        /></label>`}else{let l=this.config.lights.find(d=>d.id===t.id),o=this.info(t.id)?.name??t.id;if(t.kind==="remove")i="Remove "+o+"?",s=p`<p>
+        /></label>`}else{let l=this.config.lights.find(h=>h.id===e.id),a=this.info(e.id)?.name??e.id;if(e.kind==="remove")t="Remove "+a+"?",s=c`<p>
           Remove its bindings and settings from Light Sources. The light stays
           in Home Assistant.
-        </p>`;else if(t.kind==="brightness")i="Brightness",s=p`<p>${o} · Leave blank to use the period default.</p>
-          ${this.config.periods.map((d,h)=>p`<label>${d.name} · ${d.start} (%)<input type="number" name=${h} min="1" max="100" placeholder=${"Default \xB7 "+d.brightness+"%"} .value=${String(Object.hasOwn(l.overrides,d.name)?l.overrides[d.name]:"")} /></label>`)}`;else{let d=t.index===void 0?void 0:l.buttons[t.index];i=d?"Edit button":"Add button",n=!!d;let h=this.controller(this.device);a=!h||h.keys.every(c=>this.owner(this.device,c,d)),s=p`<p>${o}</p>
-          ${this.buttonForm(l,d)}`}}return p`<form
+        </p>`;else if(e.kind==="brightness")t="Brightness",s=c`<p>${a} · Leave blank to use the period default.</p>
+          ${this.brightness(l)}`;else{let h=e.index===void 0?void 0:l.buttons[e.index];t=h?"Edit button":"Add button",n=!!h;let u=this.controller(this.device);r=!u||!this.key||!u.keys.includes(this.key)||!!this.listening,this.confirming&&(t="Confirm reassignment"),s=c`<p>${a}</p>
+          ${this.buttonForm(l,h)}`}}return c`<form
       @submit=${l=>this.submit(l,l.submitter?.id==="delete")}
     >
-      <h2 id="editor-title">${i}</h2>
+      <h2 id="editor-title">${t}</h2>
       ${s}
       <div role="alert" class="error">${this.error}</div>
       <footer>
         <button type="button" @click=${this.close}>Cancel</button
-        ><button class="primary" ?disabled=${a||this.busy}>
-          ${t.kind==="remove"?"Remove":"Save"}
+        ><button class="primary" ?disabled=${r||this.busy}>
+          ${e.kind==="remove"?"Remove":this.confirming?"Move binding":"Save"}
         </button>
-        ${n?p`<button class="danger" id="delete" formnovalidate ?disabled=${this.busy}>Remove</button>`:u}
+        ${n?c`<button class="danger" id="delete" formnovalidate ?disabled=${this.busy}>Remove</button>`:p}
       </footer>
-    </form>`}card(t){let i=this.info(t.id),s=this.expanded===t.id,n=i?.dim,a=t.enabled&&this.config.enabled,l=i?.available?n?(i.color?"Colour temperature":"Dimmable")+" \xB7 "+(t.enabled?a?Object.keys(t.overrides).length?"Custom brightness":"Day periods on":"Day periods paused":"Day periods off"):"On/off only":"Unavailable";return p`<article class=${s?"card open":"card"}>
+    </form>`}card(e){let t=this.info(e.id),s=this.expanded===e.id,n=t?.dim,r=e.enabled&&this.config.enabled,l=this.issues(e),a=t?.available?[B(t.state),t.level?t.level+"%":"",r?t.state==="off"?"Next turn-on "+t.target+"%"+(t.recall?" \xB7 Recall":"")+(t.kelvin?" \xB7 "+t.kelvin+" K":""):t.manual?"Manual":"Automatic \xB7 "+t.period:"Button control only"].filter(Boolean).join(" \xB7 "):"";return c`<article class=${s?"card open":"card"}>
       <button
         class="row heading"
         aria-expanded=${String(s)}
-        @click=${()=>this.expanded=s?"":t.id}
+        @click=${()=>this.expanded=s?"":e.id}
       >
-        <span class=${"icon "+(n?i?.color?"color":"":"plug")}
-          >${b(n?"lightbulb-outline":"power-plug-outline")}</span
+        <span class=${"icon "+(n?t?.color?"color":"":"plug")}
+          >${f(n?"lightbulb-outline":"power-plug-outline")}</span
         >
-        <span class="grow">${i?.name??t.id}<small>${l}</small></span>
+        <span class="grow"
+          >${t?.name??"Removed light"}<small>${a}</small>${l?c`<small class="problem">${l}</small>`:p}</span
+        >
         <span class="count"
-          ><strong>${t.buttons.length}</strong>
-          binding${t.buttons.length===1?"":"s"}</span
-        >${b(s?"chevron-up":"chevron-down")}
+          ><strong>${e.buttons.length}</strong>
+          binding${e.buttons.length===1?"":"s"}</span
+        >${f(s?"chevron-up":"chevron-down")}
       </button>
-      ${s?p` ${t.buttons.length?p`<div class="columns"><span>Controller</span><span>Key / gesture</span><span>Press</span><span>Hold</span></div>`:p`<p class="row">No buttons assigned yet.</p>`}
-              ${t.buttons.map((o,d)=>{let h=this.controller(o.ieee),c=o.key==="pair";return p`<button
-                  class="binding"
-                  @click=${()=>this.edit({kind:"button",id:t.id,index:d})}
-                >
-                  <b
-                    >${h?.name??"Unavailable controller"}<small
-                      >${h?.model??o.ieee}</small
-                    ></b
-                  ><span>${ee(o.key)}</span
-                  ><span>${c?"On / Off":te(o.behavior)}</span
-                  ><span
-                    >${n?c?"Brighten / Dim":Number(o.key)?"Alternate":"\u2014":"\u2014"}</span
-                  >${b("pencil-outline")}
-                </button>`})}
+      ${s?c` ${r&&t?.state==="on"?c`<div class="actions"><small>Automatic target · ${t.target}%${t.kelvin?" \xB7 "+t.kelvin+" K":""}</small>${t.manual?c`<button @click=${()=>this.resume(e.id)}>Resume schedule</button>`:p}</div>`:p}
+              ${e.buttons.length?c`<div class="columns"><span>Controller</span><span>Key / gesture</span><span>Press</span><span>Hold</span></div>`:c`<p class="row">No buttons assigned yet.</p>`}
+              ${e.buttons.map((h,u)=>{let d=this.controller(h.ieee),g=h.key==="pair";return c`<button
+                    class="binding"
+                    @click=${()=>this.edit({kind:"button",id:e.id,index:u})}
+                  >
+                    <b
+                      >${d?.name??"Unavailable controller"}<small
+                        >${d?.model??h.ieee}</small
+                      ></b
+                    ><span>${H(h.key)}</span
+                    ><span>${g?"On / Off":B(h.behavior)}</span
+                    ><span
+                      >${n?g?"Brighten / Dim":Number(h.key)?"Alternate":"\u2014":"\u2014"}</span
+                    >${f("pencil-outline")}</button
+                  >${this.warnings(d,h.key,!!n)}`})}
               <div class="actions">
-                <button @click=${()=>this.edit({kind:"button",id:t.id})}>
-                  ${b("plus")}Add button</button
+                <button @click=${()=>this.edit({kind:"button",id:e.id})}>
+                  ${f("plus")}Add button</button
                 ><button
-                  @click=${()=>this.edit({kind:"remove",id:t.id})}
+                  @click=${()=>this.edit({kind:"remove",id:e.id})}
                 >
                   Remove light
                 </button>
               </div>
-              ${n?p`<div class="schedule">
+              ${n?c`<div class="schedule">
                       <label class="switch"
                         ><input
                           type="checkbox"
                           role="switch"
-                          .checked=${t.enabled}
+                          .checked=${e.enabled}
                           ?disabled=${this.busy||!this.config.enabled}
-                          @change=${()=>this.toggle(t.id)}
+                          @change=${()=>this.toggle(e.id)}
                         />
                         <span
                           >Day periods<small
-                            >${a?"15 min fades \xB7 2 min manual recall":(t.enabled?"Paused globally. ":"")+"The light controls its own brightness."}</small
+                            >${r?"15 min fades \xB7 2 min manual recall":(e.enabled?"Paused globally. ":"")+"The light controls its own brightness."}</small
                           ></span
                         ></label
                       >
-                      ${a?p`<button @click=${()=>this.edit({kind:"brightness",id:t.id})}>${b("tune")}Brightness</button>`:u}
-                    </div>`:u}`:u}
-    </article>`}schedule(){let t=this.config.periods;function i(o){let d=t.findLastIndex(H=>D(H)<=o),h=d<0?t.length-1:d,c=t[h],f=t.at(h-1),g=Math.min(1,(o-D(c)+1440)%1440/15),m=(H,_e)=>Math.round(H+(_e-H)*g);return{name:c.name,level:m(f.brightness,c.brightness),k:m(f.kelvin,c.kelvin),fade:g<1&&t.length>1}}let s=this.minute,n=i(s),a=[0,...t.flatMap(o=>[D(o),(D(o)+15)%1440]),1440].sort((o,d)=>o-d).map(o=>o+","+(110-i(o%1440).level)).join(" "),l=[Math.floor(s/60),s%60].map(o=>String(o).padStart(2,"0")).join(":");return p`<section class="card panel">
+                      ${r?c`<button @click=${()=>this.edit({kind:"brightness",id:e.id})}>${f("tune")}Brightness</button>`:p}
+                    </div>`:p}`:p}
+    </article>`}schedule(){let e=this.config.periods;function t(a){let h=e.findLastIndex(N=>j(N)<=a),u=h<0?e.length-1:h,d=e[u],g=e.at(u-1),m=Math.min(1,(a-j(d)+1440)%1440/15),v=(N,Ae)=>Math.round(N+(Ae-N)*m);return{name:d.name,level:v(g.brightness,d.brightness),k:v(g.kelvin,d.kelvin),fade:m<1&&e.length>1}}let s=this.minute,n=t(s),r=[0,...e.flatMap(a=>[j(a),(j(a)+15)%1440]),1440].sort((a,h)=>a-h).map(a=>a+","+(110-t(a%1440).level)).join(" "),l=[Math.floor(s/60),s%60].map(a=>String(a).padStart(2,"0")).join(":");return c`<section class="card panel">
         <label class="switch"
           ><strong class="grow">Enable day periods</strong>
           <input
@@ -950,9 +1193,9 @@ var O=globalThis,R=O.ShadowRoot&&(O.ShadyCSS===void 0||O.ShadyCSS.nativeShadow)&
             K</output
           >
         </div>
-        ${ve`<svg class="plot" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-label="Default brightness over 24 hours">
- <polygon points=${"0,120 "+a+" 1440,120"} fill="#65c7f5" opacity=".22" stroke="none"/>
- <polyline points=${a} fill="none" stroke="#0079b4" stroke-width="3" vector-effect="non-scaling-stroke"/>
+        ${xe`<svg class="plot" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-label="Default brightness over 24 hours">
+ <polygon points=${"0,120 "+r+" 1440,120"} fill="#65c7f5" opacity=".22" stroke="none"/>
+ <polyline points=${r} fill="none" stroke="#0079b4" stroke-width="3" vector-effect="non-scaling-stroke"/>
  <path d=${"M"+s+" 0v120"} stroke="#aa7100" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
         <input
           aria-label="Preview time"
@@ -961,7 +1204,7 @@ var O=globalThis,R=O.ShadowRoot&&(O.ShadyCSS===void 0||O.ShadyCSS.nativeShadow)&
           max="1439"
           id="scrub"
           .value=${String(s)}
-          @input=${o=>this.minute=+o.target.value}
+          @input=${a=>this.minute=+a.target.value}
         />
         <div class="ticks">
           <span>00:00</span><span>06:00</span><span>12:00</span
@@ -977,16 +1220,16 @@ var O=globalThis,R=O.ShadowRoot&&(O.ShadyCSS===void 0||O.ShadyCSS.nativeShadow)&
           <span>Period</span><span>Starts</span><span>Brightness</span
           ><span>Colour</span>
         </div>
-        ${t.map((o,d)=>p`<div class="period"><b class="wrap">${o.name}</b><span>${o.start}</span><span>${o.brightness}%</span><span>${o.kelvin} K</span><button aria-label=${"Edit "+o.name} @click=${()=>this.edit({kind:"period",index:d})}>${b("pencil-outline")}</button></div>`)}
+        ${e.map((a,h)=>c`<div class="period"><b class="wrap">${a.name}</b><span>${a.start}</span><span>${a.brightness}%</span><span>${a.kelvin} K</span><button aria-label=${"Edit "+a.name} @click=${()=>this.edit({kind:"period",index:h})}>${f("pencil-outline")}</button></div>`)}
       </section>
       <details>
         <summary>How manual adjustments work</summary>
         <p>
-          A manual change stops the fade. Turn off and back on within two
-          minutes to recall that brightness once. A new period or restart clears
-          recall.
+          Manual brightness stays until turn-off, even across periods. Resume
+          schedule to return early. Turn off and back on within two minutes to
+          recall that brightness once. A new period or restart clears recall.
         </p>
-      </details>`}render(){let t=this.tab==="periods",i=this.query.toLowerCase().trim(),s=this.data?.settings.lights??[],n=s.reduce((l,o)=>l+o.buttons.length,0),a=s.filter(l=>[this.info(l.id)?.name,this.info(l.id)?.entity,...l.buttons.map(o=>this.controller(o.ieee)?.name+" "+this.controller(o.ieee)?.model+" "+ee(o.key))].join(" ").toLowerCase().includes(i));return p`<header>
+      </details>`}render(){let e=this.tab==="periods",t=U(this.query),s=this.data?.settings.lights??[],n=s.reduce((l,a)=>l+a.buttons.length,0),r=s.filter(l=>U([this.info(l.id)?.name,this.info(l.id)?.entity,this.info(l.id)?.area,...l.buttons.map(a=>this.controller(a.ieee)?.name+" "+this.controller(a.ieee)?.area+" "+this.controller(a.ieee)?.model+" "+H(a.key))].join(" ")).includes(t));return c`<header>
         <ha-menu-button .hass=${this.hass}></ha-menu-button
         ><span>Light Sources</span>
         <button
@@ -994,13 +1237,13 @@ var O=globalThis,R=O.ShadowRoot&&(O.ShadyCSS===void 0||O.ShadyCSS.nativeShadow)&
           ?disabled=${this.busy}
           aria-label="Refresh"
         >
-          ${b("refresh")}
+          ${f("refresh")}
         </button>
       </header>
       <main>
-        ${!this.editor&&this.error?p`<p role="alert" class="error">${this.error}</p>`:u}
-        ${this.data?p`<div class="title">
-                  <div class="mark">${b("lightbulb-group-outline")}</div>
+        ${!this.editor&&this.error?c`<p role="alert" class="error">${this.error}</p>`:p}
+        ${this.data?c`<div class="title">
+                  <div class="mark">${f("lightbulb-group-outline")}</div>
                   <div class="grow">
                     <h1>Light Sources</h1>
                     <p>
@@ -1010,54 +1253,61 @@ var O=globalThis,R=O.ShadowRoot&&(O.ShadyCSS===void 0||O.ShadyCSS.nativeShadow)&
                   </div>
                   <button
                     class="primary"
-                    @click=${()=>this.edit(t?{kind:"period"}:{kind:"add"})}
+                    @click=${()=>this.edit(e?{kind:"period"}:{kind:"add"})}
                   >
-                    ${b("plus")}${t?"Add period":"Add light"}
+                    ${f("plus")}${e?"Add period":"Add light"}
                   </button>
                 </div>
                 <nav>
                   <button
-                    class=${t?"":"active"}
+                    class=${this.tab==="lights"?"active":""}
                     @click=${()=>this.tab="lights"}
                   >
                     Lights</button
                   ><button
-                    class=${t?"active":""}
+                    class=${e?"active":""}
                     @click=${()=>this.tab="periods"}
                   >
                     Day periods
                   </button>
+                  <button
+                    class=${this.tab==="diagnostics"?"active":""}
+                    @click=${()=>this.tab="diagnostics"}
+                  >
+                    Diagnostics
+                  </button>
                 </nav>
-                ${t?this.schedule():p`<div class="search">
-                          ${b("magnify")}<input
-                            type="search"
-                            aria-label="Search lights or buttons"
-                            placeholder="Search lights or buttons"
-                            .value=${this.query}
-                            @input=${l=>this.query=l.target.value}
-                          />
-                        </div>
-                        ${this.data.received?u:p`<p class="note">Waiting for Zigbee2MQTT. Refresh to retry.</p>`}
-                        ${this.config.enabled?u:p`<p class="note">Day periods are off for all lights. <button @click=${()=>this.tab="periods"}>Manage day periods</button></p>`}
-                        ${a.length?a.map(l=>this.card(l)):p`<section class="card panel">
-                                <h2>
-                                  ${s.length?"No matching lights":"Choose your first light"}
-                                </h2>
-                                <p>
-                                  ${s.length?"Try a different search.":"Add a light, then assign buttons and choose whether it follows day periods."}
-                                </p>
-                              </section>`}
-                        <p class="info">
-                          ${this.data.lights.length} lights and
-                          ${this.data.controllers.length} controllers discovered
-                        </p>`}`:u}
+                ${this.tab==="diagnostics"?this.diagnostics():e?this.schedule():c`<div class="search">
+                            ${f("magnify")}<input
+                              type="search"
+                              aria-label="Search lights or buttons"
+                              placeholder="Search lights or buttons"
+                              .value=${this.query}
+                              @input=${l=>this.query=l.target.value}
+                            />
+                          </div>
+                          ${this.data.mqtt?this.data.received?p:c`<p class="note">Waiting for Zigbee2MQTT. Refresh to retry.</p>`:c`<p class="warning">MQTT disconnected</p>`}
+                          ${this.config.enabled?p:c`<p class="note">Day periods are off for all lights. <button @click=${()=>this.tab="periods"}>Manage day periods</button></p>`}
+                          ${r.length?this.group(r):c`<section class="card panel">
+                                  <h2>
+                                    ${s.length?"No matching lights":"Choose your first light"}
+                                  </h2>
+                                  <p>
+                                    ${s.length?"Try a different search.":"Add a light, then assign buttons and choose whether it follows day periods."}
+                                  </p>
+                                </section>`}
+                          <p class="info">
+                            ${this.data.lights.length} lights and
+                            ${this.data.controllers.length} controllers
+                            discovered
+                          </p>`}`:p}
       </main>
       <dialog
         aria-labelledby="editor-title"
-        @cancel=${()=>{this.editor=void 0,this.error=""}}
+        @cancel=${l=>{l.preventDefault(),this.close()}}
       >
         ${this.modal()}
-      </dialog>`}};customElements.define("light-sources-panel",ie);
+      </dialog>`}};customElements.define("light-sources-panel",ne);
 /*! Bundled license information:
 
 @lit/reactive-element/css-tag.js:

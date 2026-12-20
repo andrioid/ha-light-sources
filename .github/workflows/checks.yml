@@ -36,7 +36,7 @@ jobs:
       - run: docker compose exec -T simulator python - < dev/check_devices.py
       - run: node dev/check-panel.cjs --configure --exercise --extra
       - run: docker compose restart ha && python dev/lab.py
-      - run: node dev/check-panel.cjs
+      - run: node dev/check-panel.cjs --move
       - run: docker compose exec -T simulator python - < dev/check_routing.py
       - run: node dev/check-console.cjs
       - if: always()

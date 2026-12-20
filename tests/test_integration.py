@@ -55,7 +55,7 @@ async def test_inventory_and_unload(hass):
         )
         assert await ls.async_unload_entry(hass, entry)
         await entry._async_process_on_unload(hass)
-        unsubscribe.assert_called_once()
+        assert unsubscribe.call_count == subscribe.await_count
         remove.assert_called_once_with(hass, ls.PANEL)
         assert ls.DOMAIN not in hass.data
 
@@ -65,6 +65,7 @@ async def test_flow(hass, enable_custom_integrations):
     mock_component(hass, "panel_custom")
     with (
         patch.object(ls.mqtt, "mqtt_config_entry_enabled", return_value=True),
+        patch.object(ls.mqtt, "async_wait_for_mqtt_client", return_value=False),
         patch.object(hass.config_entries, "async_setup", return_value=True),
     ):
         flow = hass.config_entries.flow

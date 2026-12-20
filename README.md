@@ -22,16 +22,29 @@ Assistant. Panel settings apply immediately.
 
 1. Set up MQTT in Home Assistant. Add Light Sources and confirm the Zigbee2MQTT
    base topic. The default is `zigbee2mqtt`.
-2. Open **Light Sources → Add light**. Choose a registered light. Day periods
+2. Follow **Open Light Sources** after setup or open the panel from the
+   sidebar or integration page. Select **Add light** and search by name,
+   area or entity ID. Day periods
    are selected by default for dimmable lights. Deselect them before saving
    if another system already controls brightness.
-3. Expand a light and choose **Add button**. Choose the controller, key and
-   action. Occupied gestures show the owning light. Each gesture can have
-   only one owner within Light Sources. Check for conflicts with existing
-   automations separately.
-4. Choose **Brightness** for per-light overrides. Leave values blank to
-   follow the global defaults. The **Day periods** tab edits those defaults
-   and previews the schedule at any time of day.
+3. Expand a light and choose **Add button**. Search for a controller or
+   identify it by pressing a key. Existing bindings and automations still
+   run during identification. Moving a key from another light takes a
+   separate confirmation. Each gesture has one owner in Light Sources.
+4. Choose **Brightness** to override a period for this light. Blank values
+   inherit the defaults under **Day periods**. **Test** turns on just this
+   light using the draft brightness and applicable colour temperature.
+   Adjust the slider to try a different level. **Stop testing**, **Cancel**
+   and **Save** end the test and request the previous on/off state and,
+   if on, its reported brightness and colour. Only **Save** keeps edits.
+   A server timer also ends an idle test after 60 seconds. Check the light
+   if it goes offline during testing.
+5. Check **Diagnostics** for MQTT and inventory status and the latest 20
+   button events. These events stay in memory. The panel flags matching
+   automation triggers and broader controller references where available.
+   Check the linked automations before switching over. Templates, wildcards
+   and indirect references can hide matches. Light Sources never edits
+   automations.
 
 | Controller | Available bindings |
 |---|---|
@@ -56,10 +69,12 @@ receive press actions.
 
 - The schedule fades over 15 minutes using ten-second updates. A light
   switched on mid-fade joins the current level. A manual adjustment stops
-  the fade for that light. Colour temperature is limited to the light's range.
+  the fade and suspends the schedule across period changes until you turn
+  the light off or select **Resume schedule**. Colour temperature stays
+  within the light's range.
 - Switch off after a manual adjustment and back on within two minutes to
   recall that brightness. Another off without an adjustment clears recall.
-  The next period and a restart also clear it. Brightness history stays in RAM.
+  A period change while off clears recall, as does a restart. Brightness history stays in RAM.
 - A restart or re-enabling periods applies the current schedule to lights
   already on. The master switch preserves each light's individual setting.
   With scheduling off the light handles its own ordinary turn-on level.
@@ -139,7 +154,7 @@ docker compose exec -T simulator python - < dev/check_devices.py
 node dev/check-panel.cjs --configure --exercise --extra
 docker compose restart ha
 .venv/bin/python dev/lab.py
-node dev/check-panel.cjs
+node dev/check-panel.cjs --move
 docker compose exec -T simulator python - < dev/check_routing.py
 node dev/check-console.cjs
 ```

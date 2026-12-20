@@ -19,6 +19,16 @@ const assert = require("node:assert/strict");
     const panel = page.locator("light-sources-panel");
     const btn = (name) => panel.getByRole("button", { name, exact: true });
     const dialog = panel.locator("dialog");
+    const pick = async (name) => {
+      const search = dialog.getByRole("combobox");
+      await search.fill(name);
+      await dialog
+        .getByRole("option")
+        .filter({ hasText: name })
+        .first()
+        .waitFor();
+      await search.press("Enter");
+    };
     const save = async () => {
       await btn("Save").click();
       await dialog.waitFor({ state: "hidden", timeout: 3500 });
@@ -38,9 +48,7 @@ const assert = require("node:assert/strict");
           "Use a fresh lab to create test bindings",
         );
         await btn("Add light").click();
-        await dialog
-          .locator("select")
-          .selectOption({ label: "Spots · light.spots" });
+        await pick("Spots");
         await save();
         for (const [name, key] of [
           ["Office / living", "1"],
@@ -48,12 +56,7 @@ const assert = require("node:assert/strict");
           ["Button", "long"],
         ]) {
           await btn("Add button").click();
-          const option = await dialog
-            .locator("option")
-            .filter({ hasText: name })
-            .first()
-            .getAttribute("value");
-          await dialog.locator("select").first().selectOption(option);
+          await pick(name);
           await dialog.locator('input[value="' + key + '"]').check();
           await save();
         }
@@ -70,7 +73,10 @@ const assert = require("node:assert/strict");
         await card.getByText("Up + Down").waitFor();
         await card.getByText("Long").waitFor();
         await btn("Add button").click();
-        assert(await dialog.locator('input[value="1"]').isDisabled());
+        await pick("Office / living");
+        await dialog.getByText("Assigned to Spots").waitFor();
+        await dialog.locator('input[value="1"]').check();
+
         await screenshot("binding");
         await btn("Cancel").click();
         await panel.getByRole("searchbox").fill("");
@@ -109,8 +115,33 @@ const assert = require("node:assert/strict");
         for (const field of await dialog.locator("input").all())
           await field.fill("40");
         await save();
+        await btn("Brightness").click();
+        await dialog.locator('[name="0"]').fill("35");
+        await btn("Test").first().click();
+        await checkLevel(89);
+        await dialog.getByRole("slider").fill("45");
+        await checkLevel(115);
+        await screenshot("preview");
+        await btn("Cancel").click();
+        await dialog.waitFor({ state: "hidden" });
+        assert.equal(
+          await panel.evaluate((el) => el.hass.states["light.spots"].state),
+          "off",
+        );
         await service("turn_on", { brightness: 73 });
         await checkLevel(73);
+        await btn("Refresh").click();
+        await waitSave();
+        await btn("Resume schedule").waitFor();
+        await btn("Brightness").click();
+        await dialog.locator('[name="1"]').fill("85");
+        await btn("Test").nth(1).click();
+        await checkLevel(217);
+        await btn("Stop testing").click();
+        await checkLevel(73);
+        await btn("Cancel").click();
+        await btn("Resume schedule").click();
+        await checkLevel(102);
         await service("turn_off");
         await page.waitForTimeout(450);
         await service("turn_on");
@@ -160,14 +191,13 @@ const assert = require("node:assert/strict");
           ["Plug", "plug", "3"],
         ]) {
           await btn("Add light").click();
-          await dialog
-            .locator("select")
-            .selectOption({ label: name + " · light." + id });
+          await pick(name);
           if (id === "plug")
             assert.equal(await dialog.getByRole("switch").count(), 0);
           else assert(await dialog.getByRole("switch").isChecked());
           await save();
           await btn("Add button").click();
+          await pick("Office / living");
           await dialog.locator('input[value="' + key + '"]').check();
           await save();
           const sim = await browser.newPage();
@@ -204,6 +234,59 @@ const assert = require("node:assert/strict");
         await panel.locator(".heading").first().click();
         console.log(
           "Colour temperature, stepped dimming, plug, add and remove passed",
+        );
+      }
+      if (process.argv.includes("--move")) {
+        const stars=panel.locator(".heading").filter({hasText:"Stars"})
+        if(await stars.count())await stars.click()
+        else{
+        await btn("Add light").click();
+        await pick("Stars");
+        await save();
+        }
+        const sim = await browser.newPage();
+        await sim.goto("http://127.0.0.1:18124");
+        const key = sim.getByRole("button", { name: "Key 1" });
+        const toggle = async (name, status) => {
+          await key.click();
+          await sim
+            .locator("#" + name + " button")
+            .filter({ hasText: status })
+            .waitFor({ timeout: 4000 });
+        };
+        await btn("Add button").click();
+        await btn("Identify by pressing a button").click();
+        await btn("Stop listening").waitFor();
+        await toggle("Spots", "ON");
+        await dialog.getByText(/Detected Office/).waitFor();
+        await dialog.getByText(/Lab button conflict/).waitFor();
+        await btn("Save").click();
+        await btn("Move binding").waitFor();
+        await screenshot("move");
+        await toggle("Spots", "OFF");
+        await btn("Move binding").click();
+        await dialog.waitFor({ state: "hidden" });
+        await toggle("Stars", "ON");
+        await toggle("Stars", "OFF");
+        await panel.locator(".heading").filter({ hasText: "Spots" }).click();
+        await btn("Add button").click();
+        await pick("Office / living");
+        await dialog.locator('input[value="1"]').check();
+        await btn("Save").click();
+        await btn("Move binding").click();
+        await dialog.waitFor({ state: "hidden" });
+        await panel.locator(".heading").filter({ hasText: "Stars" }).click();
+        await btn("Remove light").click();
+        await btn("Remove").click();
+        await dialog.waitFor({ state: "hidden" });
+        await btn("Diagnostics").click();
+        await panel.getByText("button_1_single").first().waitFor();
+        await screenshot("diagnostics");
+        await btn("Lights").click();
+        await panel.locator(".heading").first().click();
+        await sim.close();
+        console.log(
+          "Physical identification, automation detection, reassignment and diagnostics passed",
         );
       }
       await panel.getByRole("searchbox").blur();

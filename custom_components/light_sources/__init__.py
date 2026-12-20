@@ -8,10 +8,12 @@ import voluptuous as vol
 from homeassistant.components import frontend, mqtt, panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import callback
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
 
 from .const import DOMAIN, PANEL
 from .discovery import dimmer_topics, parse_devices
+from .insights import details
+from .preview import test_level
 from .runtime import Runtime
 from .settings import DEFAULTS, SCHEMA, controllers, lights, validate
 
@@ -26,6 +28,7 @@ async def async_setup(hass, config):
     )
     websocket_api.async_register_command(hass, ws_inventory)
     websocket_api.async_register_command(hass, ws_save)
+    websocket_api.async_register_command(hass, ws_control)
     return True
 
 
@@ -42,10 +45,13 @@ def ws_inventory(hass, connection, msg):
 
 
 def snapshot(hass, inventory):
+    devices = controllers(hass, inventory)
+    available = lights(hass)
     return {
-        "controllers": controllers(hass, inventory),
+        **details(hass, inventory, devices, available),
+        "controllers": devices,
         "received": inventory["received"],
-        "lights": lights(hass),
+        "lights": available,
         "settings": inventory["settings"],
         "revision": inventory["revision"],
     }
@@ -72,6 +78,11 @@ async def ws_save(hass, connection, msg):
                 msg["id"], "conflict", "Configuration changed. Refresh and retry."
             )
             return
+        if any(m.preview for m in runtime.memory.values()):
+            connection.send_error(
+                msg["id"], "testing", "Stop active brightness tests before saving."
+            )
+            return
         old = inv["settings"]
         settings = msg["settings"]
         try:
@@ -86,6 +97,41 @@ async def ws_save(hass, connection, msg):
         inv.update(settings=settings, revision=revision)
         await runtime.configure(old)
         connection.send_result(msg["id"], snapshot(hass, inv))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): DOMAIN + "/control",
+        vol.Required("uid"): str,
+        vol.Required("action"): vol.In(["resume", "preview", "stop"]),
+        vol.Optional("level"): vol.All(int, vol.Range(min=1, max=100)),
+        vol.Optional("period"): str,
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_control(hass, connection, msg):
+    inv = hass.data.get(DOMAIN)
+    if not inv:
+        connection.send_error(msg["id"], "not_loaded", "Light Sources is unloaded")
+        return
+    async with inv["lock"]:
+        runtime = inv["runtime"]
+        try:
+            if msg["action"] == "resume":
+                await runtime.resume(msg["uid"])
+            elif msg["action"] == "stop":
+                await test_level(runtime, msg["uid"], connection)
+            else:
+                if "level" not in msg or "period" not in msg:
+                    raise ValueError("Choose a period and a brightness.")
+                await test_level(
+                    runtime, msg["uid"], connection, msg["level"], msg["period"]
+                )
+        except (ValueError, HomeAssistantError) as err:
+            connection.send_error(msg["id"], "control_failed", str(err))
+            return
+        connection.send_result(msg["id"], None)
 
 
 async def async_setup_entry(hass, entry):
@@ -114,7 +160,7 @@ async def async_setup_entry(hass, entry):
             controllers=controllers,
             dimmers=dimmer_topics(message.payload, entry.data["base_topic"]),
         )
-        if inventory["settings"]["lights"]:
+        if not runtime.closed:
             runtime.task(runtime.sync())
 
     entry.async_on_unload(runtime.close)
@@ -128,6 +174,7 @@ async def async_setup_entry(hass, entry):
         sidebar_icon="mdi:lightbulb-group",
         module_url=f"{ASSETS}/panel.js",
         require_admin=True,
+        config_panel_domain=DOMAIN,
     )
     hass.data[DOMAIN] = inventory
     await runtime.configure()
