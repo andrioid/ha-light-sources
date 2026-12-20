@@ -10,7 +10,7 @@ import pytest
 from homeassistant.core import Context
 from homeassistant.helpers import entity_registry as er
 
-from custom_components.light_sources.insights import conflict
+from custom_components.light_sources.insights import conflict, display_percent
 from custom_components.light_sources.preview import test_level as preview
 from custom_components.light_sources.runtime import Runtime
 from custom_components.light_sources.settings import DEFAULTS
@@ -308,3 +308,9 @@ def test_automation_conflicts():
         dict(mqtt, value_template="template"),
     ):
         assert conflict({"trigger": trigger}, device, topic) == ([], True)
+
+
+def test_minimum_brightness_is_visible():
+    assert display_percent(1) == 0.4
+    assert display_percent(178) == 70
+    assert display_percent(254) == 100

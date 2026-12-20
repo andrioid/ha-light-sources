@@ -13,6 +13,11 @@ from .routing import routes
 from .settings import target
 
 
+def display_percent(level):
+    """Preserve sub-percent minimum brightness without displaying zero."""
+    return round(level * 100 / 255, 1) if level < 3 else round(level * 100 / 255)
+
+
 def area(hass, device_id=None, area_id=None):
     if (
         not area_id
@@ -108,7 +113,7 @@ def details(hass, inv, devices, lights):
         state = hass.states.get(info["entity"])
         info["state"] = state.state
         if (b := state.attributes.get("brightness")) and state.state == "on":
-            info["level"] = round(b * 100 / 255)
+            info["level"] = display_percent(b)
         light = managed.get(info["id"])
         mem = runtime.memory.get(info["id"])
         if not light or not mem or not runtime.active(light) or not info["dim"]:
@@ -124,7 +129,7 @@ def details(hass, inv, devices, lights):
             and mem.recall
             and mem.expires > monotonic()
         ):
-            level = round(mem.recall * 100 / 255)
+            level = display_percent(mem.recall)
             info["recall"] = True
         info["target"] = level
         if info["color"]:
