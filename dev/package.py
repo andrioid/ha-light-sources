@@ -15,6 +15,8 @@ files = [
     component / "LICENSE",
     component / "THIRD_PARTY_NOTICES.txt",
     component / "frontend/panel.js",
+    component / "brand/icon.png",
+    component / "brand/icon@2x.png",
     *component.glob("translations/*.json"),
 ]
 with ZipFile(target, "w", compression=ZIP_DEFLATED) as archive:

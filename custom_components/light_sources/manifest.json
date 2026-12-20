@@ -1,6 +1,7 @@
 {
   "domain": "light_sources",
   "name": "Light Sources",
+  "categories": ["lighting"],
   "codeowners": [
     "@andrioid"
   ],
